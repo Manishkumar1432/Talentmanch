@@ -1,0 +1,42 @@
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Search, SlidersHorizontal } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Entrance, PersonCard, SectionTitle } from '../../src/components/ui';
+import { useSession } from '../../src/context/SessionContext';
+import { usePeople } from '../../src/hooks/usePeople';
+import { apiRequest } from '../../src/api';
+import { colors } from '../../src/theme';
+
+export default function StudentsScreen() {
+  const { user } = useSession();
+  const [query, setQuery] = useState('');
+  const { people: visible, loading, error } = usePeople('student', query);
+  async function contact(person) {
+    if (!user.id || !/^[a-f\d]{24}$/i.test(user.id)) return Alert.alert('Demo profile', 'Sign in with an account to send a connection request.');
+    try {
+      await apiRequest('/requests', { method: 'POST', body: JSON.stringify({ to: person.id, message: `Hello ${person.name}, I would like to connect on GuruSaathi.` }) });
+      Alert.alert('Request sent', `Your request was sent to ${person.name}.`);
+    } catch (requestError) {
+      Alert.alert('Could not send request', requestError.message);
+    }
+  }
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Entrance>
+          <Text style={styles.kicker}>{user.role === 'teacher' ? 'FIND YOUR NEXT STUDENT' : 'YOUR LEARNING COMMUNITY'}</Text>
+          <Text style={styles.title}>{user.role === 'teacher' ? 'Learners' : 'Study circles'}</Text>
+          <Text style={styles.subtitle}>{user.role === 'teacher' ? 'Motivated students, ready to learn.' : 'Find people learning the same things.'}</Text>
+          <View style={styles.searchRow}><Search size={18} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search subject, topic, name" placeholderTextColor="#9AA39C" style={styles.searchInput} /><Pressable accessibilityLabel="Filters"><SlidersHorizontal size={18} color={colors.forest} /></Pressable></View>
+          <SectionTitle title="Recently active" action={`${visible.length} people`} />
+          {loading ? <Text style={styles.empty}>Loading learners…</Text> : null}
+          {visible.map((person) => <PersonCard key={person.id} person={person} role="student" onPress={() => contact(person)} />)}
+          {!loading && visible.length === 0 ? <Text style={styles.empty}>{error || 'No students found. Try another search.'}</Text> : null}
+        </Entrance>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, content: { padding: 20, paddingBottom: 30 }, kicker: { color: colors.forest, letterSpacing: 1.1, fontSize: 9, fontWeight: '900', marginTop: 14 }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 32, fontWeight: '700', marginTop: 6 }, subtitle: { color: colors.muted, fontSize: 13, marginTop: 4, marginBottom: 20 }, searchRow: { height: 48, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13, gap: 10, marginBottom: 24 }, searchInput: { flex: 1, color: colors.ink, fontSize: 13 }, empty: { color: colors.muted, textAlign: 'center', padding: 22 } });

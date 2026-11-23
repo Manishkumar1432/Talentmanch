@@ -1,0 +1,56 @@
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { colors } from '../theme';
+
+export function FormField({ label, value, onChangeText, placeholder, error, keyboardType = 'default', secureTextEntry = false, autoCapitalize = 'sentences', multiline = false, right, ...props }) {
+  return (
+    <View style={styles.fieldWrap}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={[styles.inputWrap, multiline && styles.multilineWrap, error && styles.inputError]}>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#A2AAA3"
+          keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry}
+          autoCapitalize={autoCapitalize}
+          multiline={multiline}
+          textAlignVertical={multiline ? 'top' : 'center'}
+          style={[styles.input, multiline && styles.multilineInput]}
+          {...props}
+        />
+        {right}
+      </View>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+    </View>
+  );
+}
+
+export function RoleSwitch({ value, onChange }) {
+  return (
+    <View style={styles.roleSwitch}>
+      {['student', 'teacher'].map((role) => {
+        const active = value === role;
+        return <Pressable key={role} accessibilityRole="radio" accessibilityState={{ selected: active }} onPress={() => onChange(role)} style={[styles.roleOption, active && styles.roleOptionActive]}>
+          <Text style={[styles.roleText, active && styles.roleTextActive]}>{role === 'student' ? 'Student' : 'Teacher'}</Text>
+        </Pressable>;
+      })}
+    </View>
+  );
+}
+
+export function PrimaryButton({ title, onPress, disabled = false, icon: Icon }) {
+  return <Pressable disabled={disabled} onPress={onPress} style={[styles.primary, disabled && styles.disabled]}>{Icon ? <Icon size={17} color={colors.paper} /> : null}<Text style={styles.primaryText}>{title}</Text></Pressable>;
+}
+
+const styles = StyleSheet.create({
+  fieldWrap: { marginBottom: 14 }, label: { color: colors.ink, fontSize: 12, fontWeight: '700', marginBottom: 7 },
+  inputWrap: { minHeight: 49, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, borderRadius: 11, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13 },
+  inputError: { borderColor: '#D8765F' }, input: { flex: 1, color: colors.ink, fontSize: 13, minHeight: 46, paddingVertical: 9 },
+  multilineWrap: { minHeight: 96, alignItems: 'flex-start' }, multilineInput: { minHeight: 90, paddingTop: 12 },
+  error: { color: '#B4533E', fontSize: 10, marginTop: 5 },
+  roleSwitch: { flexDirection: 'row', backgroundColor: '#EBEEE7', borderRadius: 12, padding: 4, marginBottom: 20 },
+  roleOption: { flex: 1, height: 39, alignItems: 'center', justifyContent: 'center', borderRadius: 9 }, roleOptionActive: { backgroundColor: colors.forest },
+  roleText: { color: colors.muted, fontSize: 12, fontWeight: '700' }, roleTextActive: { color: colors.paper },
+  primary: { minHeight: 51, backgroundColor: colors.forest, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, primaryText: { color: colors.paper, fontSize: 14, fontWeight: '800' }, disabled: { opacity: 0.55 },
+});

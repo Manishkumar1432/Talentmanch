@@ -1,0 +1,10 @@
+.env
+Backend/.env
+Backend/node_modules/
+Frontend/.env
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.expo/
+**/.env
+**/node_modules/
+**/.jwt-secret
