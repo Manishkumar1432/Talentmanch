@@ -11,8 +11,8 @@ app.use(helmet());
 const allowedOrigins = process.env.FRONTEND_URL
   ? process.env.FRONTEND_URL.split(',').map((value) => value.trim())
   : process.env.NODE_ENV === 'production'
-    ? []
-    : ['http://localhost:8081', 'http://127.0.0.1:8081', 'http://localhost:8082', 'http://127.0.0.1:8082'];
+    ? ['https://talentmanch.onrender.com']
+    : ['https://talentmanch.onrender.com', 'http://localhost:8081', 'http://127.0.0.1:8081', 'http://localhost:8082', 'http://127.0.0.1:8082'];
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
