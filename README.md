@@ -1,4 +1,4 @@
-# GuruSaathi
+# Talentmanch
 
 Android-first student and teacher learning platform built with Expo React Native, Expo Router, Express and MongoDB.
 

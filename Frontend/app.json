@@ -27,6 +27,17 @@
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5dc0f3df-1a5e-4724-aaf3-d7813d7a8ea0"
+      }
+    },
+    "owner": "manish1432"
   }
 }
