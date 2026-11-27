@@ -51,6 +51,18 @@ export default function ForgotPasswordScreen() {
     }
   }
 
+  function handleBack() {
+    if (step === 'code') {
+      setStep('email');
+      setError('');
+      setNotice('');
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/login');
+    }
+  }
+
   const copy = {
     email: { icon: MailCheck, title: 'Forgot your password?', subtitle: 'Enter your account email and we’ll send you a 6-digit reset code.' },
     code: { icon: KeyRound, title: 'Check your inbox.', subtitle: `If an account matches ${email.trim()}, a 6-digit code will arrive shortly. It expires in 10 minutes.` },
@@ -62,7 +74,7 @@ export default function ForgotPasswordScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable style={styles.back} onPress={() => (step === 'code' ? (setStep('email'), setError(''), setNotice('')) : router.back())}><ArrowLeft size={19} color={colors.ink} /></Pressable>
+          <Pressable style={styles.back} onPress={handleBack}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.icon}><Icon size={24} color={colors.forest} /></View>
           <Text style={styles.kicker}>ACCOUNT RECOVERY</Text>
           <Text style={styles.title}>{copy.title}</Text>

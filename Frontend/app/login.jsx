@@ -9,7 +9,7 @@ import { useSession } from '../src/context/SessionContext';
 import { colors } from '../src/theme';
 
 export default function LoginScreen() {
-  const { setUser, setIsAuthenticated, setHasRequirements } = useSession();
+  const { setUser, setIsAuthenticated } = useSession();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -31,8 +31,7 @@ export default function LoginScreen() {
       const user = mapApiUser(result.user);
       setUser(user);
       setIsAuthenticated(true);
-      setHasRequirements(Boolean(user.subject));
-      router.replace(user.subject ? '/(tabs)' : '/requirement');
+      router.replace('/(tabs)');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -44,7 +43,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable style={styles.back} onPress={() => router.back()}><ArrowLeft size={19} color={colors.ink} /></Pressable>
+          <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/signup')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.brandMark}><Sparkles size={20} color={colors.lime} /></View>
           <Text style={styles.eyebrow}>WELCOME BACK</Text>
           <Text style={styles.title}>Let’s pick up{ '\n' }where you left off.</Text>

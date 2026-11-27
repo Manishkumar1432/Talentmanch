@@ -13,7 +13,6 @@ const SessionContext = createContext(null);
 
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(demoUser);
-  const [hasRequirements, setHasRequirements] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authReady, setAuthReady] = useState(false);
 
@@ -24,7 +23,6 @@ export function SessionProvider({ children }) {
           const result = await apiRequest('/me');
           setUser(mapApiUser(result.user));
           setIsAuthenticated(true);
-          setHasRequirements(Boolean(result.user.subject));
         }
       } catch {
         await clearToken();
@@ -39,11 +37,10 @@ export function SessionProvider({ children }) {
     await clearToken();
     setIsAuthenticated(false);
     setUser(demoUser);
-    setHasRequirements(false);
   }
 
   return (
-    <SessionContext.Provider value={{ user, setUser, hasRequirements, setHasRequirements, isAuthenticated, setIsAuthenticated, authReady, logout }}>
+    <SessionContext.Provider value={{ user, setUser, isAuthenticated, setIsAuthenticated, authReady, logout }}>
       {children}
     </SessionContext.Provider>
   );

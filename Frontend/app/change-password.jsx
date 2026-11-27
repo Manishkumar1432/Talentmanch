@@ -14,13 +14,18 @@ export default function ChangePasswordScreen() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  function closeScreen() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/profile');
+  }
+
   async function submit() {
     if (password.length < 8 || password !== confirm) return setError(password.length < 8 ? 'Use at least 8 characters.' : 'Passwords do not match.');
     setBusy(true);
     setError('');
     try {
       await apiRequest('/me/password', { method: 'PATCH', body: JSON.stringify({ currentPassword, password }) });
-      router.back();
+      closeScreen();
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -32,7 +37,7 @@ export default function ChangePasswordScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable style={styles.back} onPress={() => router.back()}><ArrowLeft size={19} color={colors.ink} /></Pressable>
+          <Pressable style={styles.back} onPress={closeScreen}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <Text style={styles.kicker}>ACCOUNT SECURITY</Text><Text style={styles.title}>Change password</Text>
           <FormField label="Current password" value={currentPassword} onChangeText={setCurrentPassword} placeholder="Enter current password" secureTextEntry />
           <FormField label="New password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry />

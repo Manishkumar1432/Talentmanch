@@ -11,11 +11,16 @@ import { colors } from '../src/theme';
 
 export default function EditProfileScreen() {
   const { user, setUser, isAuthenticated } = useSession();
-  const [fields, setFields] = useState({ name: user.name, phone: user.phone, email: user.email, qualification: user.qualification, resumeLink: user.resumeUrl || '' });
+  const [fields, setFields] = useState({ name: user.name || '', phone: user.phone || '', email: user.email || '', qualification: user.qualification || '', resumeLink: user.resumeUrl || '' });
   const [photo, setPhoto] = useState(user.photo);
   const [photoAsset, setPhotoAsset] = useState(null);
   const [error, setError] = useState('');
   const update = (key, value) => setFields((current) => ({ ...current, [key]: value }));
+
+  function closeScreen() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/profile');
+  }
 
   async function pickPhoto() {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
@@ -48,7 +53,7 @@ export default function EditProfileScreen() {
       } else {
         setUser((current) => ({ ...current, ...fields, photo, resume: fields.resumeLink || user.resume }));
       }
-      router.back();
+      closeScreen();
     } catch (requestError) {
       setError(requestError.message);
     }
@@ -57,7 +62,7 @@ export default function EditProfileScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}><Pressable style={styles.back} onPress={() => router.back()}><ArrowLeft size={19} color={colors.ink} /></Pressable><Text style={styles.title}>Edit profile</Text></View>
+        <View style={styles.header}><Pressable style={styles.back} onPress={closeScreen}><ArrowLeft size={19} color={colors.ink} /></Pressable><Text style={styles.title}>Edit profile</Text></View>
         <Pressable style={styles.photoButton} onPress={pickPhoto} accessibilityLabel="Change profile photo">
           {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : <View style={styles.emptyPhoto}><Camera size={24} color={colors.forest} /></View>}
           <View style={styles.photoEdit}><Camera size={14} color={colors.paper} /></View>

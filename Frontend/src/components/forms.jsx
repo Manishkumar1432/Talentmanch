@@ -7,7 +7,7 @@ export function FormField({ label, value, onChangeText, placeholder, error, keyb
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.inputWrap, multiline && styles.multilineWrap, error && styles.inputError]}>
         <TextInput
-          value={value}
+          value={value ?? ''}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor="#A2AAA3"

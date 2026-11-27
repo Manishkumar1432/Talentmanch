@@ -12,6 +12,7 @@ import { colors } from '../../src/theme';
 export default function HomeScreen() {
   const { user } = useSession();
   const [selectedSubject, setSelectedSubject] = useState('All subjects');
+  const firstName = typeof user?.name === 'string' ? user.name.trim().split(/\s+/)[0] : '';
   const isStudent = user.role === 'student';
   const { people: matches, loading } = usePeople(isStudent ? 'teacher' : 'student');
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
@@ -27,7 +28,7 @@ export default function HomeScreen() {
         <Entrance style={styles.topBar}>
           <View>
             <Text style={styles.eyebrow}>{today}</Text>
-            <Text style={styles.greeting}>Namaste, {user.name.split(' ')[0]} <Text style={styles.wave}>✦</Text></Text>
+            <Text style={styles.greeting}>Namaste{firstName ? `, ${firstName}` : ''} <Text style={styles.wave}>✦</Text></Text>
           </View>
           <View style={styles.headerActions}>
             <Pressable style={styles.iconButton} onPress={() => router.push('/requests')} accessibilityLabel="Requests"><Bell size={19} color={colors.ink} /></Pressable>

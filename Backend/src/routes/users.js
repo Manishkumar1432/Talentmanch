@@ -92,11 +92,41 @@ router.get('/people', async (req, res) => {
     filter.subject = { $regex: req.query.subject.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   }
   const people = await User.find(filter).select('name qualification role photoUrl photoData photoMimeType resumeUrl subject topics availability minAmount maxAmount').sort({ updatedAt: -1 }).limit(50).lean();
+  const personIds = people.map((person) => person._id);
+  const acceptedConnections = personIds.length ? await ConnectionRequest.find({
+    status: 'accepted',
+    $or: [
+      { from: req.user.id, to: { $in: personIds } },
+      { to: req.user.id, from: { $in: personIds } },
+    ],
+  }).select('from to').lean() : [];
+  const connectedIds = new Set(acceptedConnections.map((connection) => (
+    String(connection.from) === String(req.user.id) ? String(connection.to) : String(connection.from)
+  )));
   return res.json({ people: people.map(({ _id, photoData, photoMimeType, ...person }) => ({
     id: _id,
     ...person,
+    isConnected: connectedIds.has(String(_id)),
     photoUrl: person.photoUrl || (photoData && photoMimeType ? `data:${photoMimeType};base64,${photoData.toString('base64')}` : ''),
   })) });
+});
+
+router.get('/people/:id', async (req, res) => {
+  const parsed = z.string().regex(/^[a-f\d]{24}$/i).safeParse(req.params.id);
+  if (!parsed.success) return res.status(400).json({ message: 'Choose a valid profile.' });
+
+  const connected = await ConnectionRequest.exists({
+    status: 'accepted',
+    $or: [
+      { from: req.user.id, to: parsed.data },
+      { from: parsed.data, to: req.user.id },
+    ],
+  });
+  if (!connected) return res.status(403).json({ message: 'You can view this profile after the connection is accepted.' });
+
+  const person = await User.findById(parsed.data).select('+photoData photoMimeType');
+  if (!person) return res.status(404).json({ message: 'That profile is not available.' });
+  return res.json({ user: publicUser(person) });
 });
 
 router.post('/requests', async (req, res) => {

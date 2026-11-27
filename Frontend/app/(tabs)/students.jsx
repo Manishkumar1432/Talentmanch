@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Entrance, PersonCard, SectionTitle } from '../../src/components/ui';
+import ConnectedProfileDetails from '../../src/components/ConnectedProfileDetails';
 import { useSession } from '../../src/context/SessionContext';
 import { usePeople } from '../../src/hooks/usePeople';
 import { apiRequest } from '../../src/api';
@@ -11,6 +12,7 @@ import { colors } from '../../src/theme';
 export default function StudentsScreen() {
   const { user } = useSession();
   const [query, setQuery] = useState('');
+  const [expandedProfileId, setExpandedProfileId] = useState('');
   const { people: visible, loading, error } = usePeople('student', query);
   async function contact(person) {
     if (!user.id || !/^[a-f\d]{24}$/i.test(user.id)) return Alert.alert('Demo profile', 'Sign in with an account to send a connection request.');
@@ -31,7 +33,10 @@ export default function StudentsScreen() {
           <View style={styles.searchRow}><Search size={18} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search subject, topic, name" placeholderTextColor="#9AA39C" style={styles.searchInput} /><Pressable accessibilityLabel="Filters"><SlidersHorizontal size={18} color={colors.forest} /></Pressable></View>
           <SectionTitle title="Recently active" action={`${visible.length} people`} />
           {loading ? <Text style={styles.empty}>Loading learners…</Text> : null}
-          {visible.map((person) => <PersonCard key={person.id} person={person} role="student" onPress={() => contact(person)} />)}
+          {visible.map((person) => <View key={person.id}>
+            <PersonCard person={person} role="student" isConnected={person.isConnected} connectLabel="Connect" onPress={() => contact(person)} onViewProfile={() => setExpandedProfileId((current) => current === person.id ? '' : person.id)} />
+            {person.isConnected && expandedProfileId === person.id ? <ConnectedProfileDetails personId={person.id} /> : null}
+          </View>)}
           {!loading && visible.length === 0 ? <Text style={styles.empty}>{error || 'No students found. Try another search.'}</Text> : null}
         </Entrance>
       </ScrollView>

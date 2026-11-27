@@ -9,7 +9,7 @@ import { useSession } from '../src/context/SessionContext';
 import { colors } from '../src/theme';
 
 export default function SignupScreen() {
-  const { setUser, setHasRequirements, setIsAuthenticated } = useSession();
+  const { setUser, setIsAuthenticated } = useSession();
   const [role, setRole] = useState('student');
   const [fields, setFields] = useState({ name: '', phone: '', email: '', qualification: '', password: '', confirm: '', resumeLink: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +36,6 @@ export default function SignupScreen() {
       await saveToken(result.token);
       setUser(mapApiUser(result.user));
       setIsAuthenticated(true);
-      setHasRequirements(false);
       router.replace('/requirement');
     } catch (requestError) {
       setError(requestError.message);
@@ -49,7 +48,7 @@ export default function SignupScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable style={styles.back} onPress={() => router.back()}><ArrowLeft size={19} color={colors.ink} /></Pressable>
+          <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/login')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <Text style={styles.eyebrow}>YOUR NEXT CHAPTER</Text>
           <Text style={styles.title}>Create your{ '\n' }learning profile.</Text>
           <Text style={styles.subtitle}>One community. Two sides of a great lesson.</Text>

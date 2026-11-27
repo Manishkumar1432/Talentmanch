@@ -33,8 +33,9 @@ export function SectionTitle({ title, action, onPress }) {
   );
 }
 
-export function PersonCard({ person, role = 'teacher', onPress }) {
+export function PersonCard({ person, role = 'teacher', onPress, isConnected = false, onViewProfile, connectLabel }) {
   const isTeacher = role === 'teacher';
+  const actionLabel = isConnected ? 'View profile' : connectLabel || (isTeacher ? 'Connect' : 'View');
   return (
     <View style={styles.personCard}>
       <View style={styles.cardTop}>
@@ -57,8 +58,8 @@ export function PersonCard({ person, role = 'teacher', onPress }) {
           {isTeacher ? <IndianRupee size={14} color={colors.forest} /> : <Clock3 size={14} color={colors.forest} />}
           <Text style={styles.detailText} numberOfLines={1}>{isTeacher ? person.rate : person.budget}</Text>
         </View>
-        <Pressable style={styles.connectButton} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${isTeacher ? 'Request lesson with' : 'Contact'} ${person.name}`}>
-          <Text style={styles.connectText}>{isTeacher ? 'Connect' : 'View'}</Text><ArrowUpRight size={14} color={colors.paper} />
+        <Pressable style={styles.connectButton} onPress={isConnected ? onViewProfile : onPress} accessibilityRole="button" accessibilityLabel={isConnected ? `View profile for ${person.name}` : `${actionLabel} ${person.name}`}>
+          <Text style={styles.connectText}>{actionLabel}</Text><ArrowUpRight size={14} color={colors.paper} />
         </Pressable>
       </View>
     </View>

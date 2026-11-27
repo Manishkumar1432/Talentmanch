@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { apiRequest, mapApiPerson } from '../api';
 import { students, teachers } from '../data/people';
 import { useSession } from '../context/SessionContext';
@@ -32,9 +33,10 @@ export function usePeople(role, query = '') {
   const demoPeople = role === 'teacher' ? teachers : students;
   const filteredDemo = demoPeople.filter((person) => `${person.name} ${person.subject} ${person.topics.join(' ')}`.toLowerCase().includes(query.toLowerCase()));
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
     if (!isAuthenticated) return () => { active = false; };
+    setRemoteState((current) => ({ ...current, key: '' }));
     apiRequest(`/people?role=${role}`)
       .then((result) => {
         if (active) setRemoteState({
@@ -48,7 +50,7 @@ export function usePeople(role, query = '') {
       });
 
     return () => { active = false; };
-  }, [isAuthenticated, key, query, role, user]);
+  }, [isAuthenticated, key, query, role, user]));
 
   const isCurrent = remoteState.key === key;
   return {
