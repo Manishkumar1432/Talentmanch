@@ -3,9 +3,14 @@
     "name": "GuruSaathi",
     "slug": "gurusaathi",
     "scheme": "gurusaathi",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/talentmanch-logo.png",
+    "splash": {
+      "image": "./assets/talentmanch-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -14,7 +19,7 @@
       "package": "com.gurusaathi.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
+        "foregroundImage": "./assets/talentmanch-logo.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
@@ -26,7 +31,7 @@
     ],
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/talentmanch-logo.png"
     },
     "extra": {
       "router": {

@@ -10,9 +10,16 @@ if (!process.env.MONGO_URI) {
   throw new Error('MONGO_URI is required. Configure it in the workspace or Backend .env file.');
 }
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32 || process.env.JWT_SECRET === 'your_super_secret_key') {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET must be a unique random secret of at least 32 characters in production.');
+const hasValidJwtSecret = process.env.JWT_SECRET
+  && process.env.JWT_SECRET.length >= 32
+  && process.env.JWT_SECRET !== 'your_super_secret_key';
+const isHostedEnvironment = process.env.NODE_ENV === 'production'
+  || process.env.RENDER === 'true'
+  || Boolean(process.env.RENDER_SERVICE_ID);
+
+if (!hasValidJwtSecret) {
+  if (isHostedEnvironment) {
+    throw new Error('JWT_SECRET must be a stable, unique random secret of at least 32 characters in hosted environments.');
   }
 
   const secretPath = path.resolve(__dirname, '../../.jwt-secret');

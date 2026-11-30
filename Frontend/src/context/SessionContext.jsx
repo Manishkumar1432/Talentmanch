@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { apiRequest, clearToken, mapApiUser, readToken } from '../api';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { apiRequest, clearCachedUser, clearToken, mapApiUser, readCachedUser, readToken, saveCachedUser } from '../api';
 
 const demoUser = {
   name: 'Aarav Kapoor', phone: '+91 98765 43210', email: 'aarav.kapoor@email.com',
@@ -12,29 +12,78 @@ const demoUser = {
 const SessionContext = createContext(null);
 
 export function SessionProvider({ children }) {
-  const [user, setUser] = useState(demoUser);
+  const [user, setUserState] = useState(demoUser);
+  const userRef = useRef(demoUser);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authReady, setAuthReady] = useState(false);
 
+  function setUser(nextUser) {
+    const updatedUser = typeof nextUser === 'function' ? nextUser(userRef.current) : nextUser;
+    userRef.current = updatedUser;
+    setUserState(updatedUser);
+    if (updatedUser?.id) {
+      return saveCachedUser(updatedUser)
+        .then(() => true)
+        .catch((error) => {
+          console.error('Unable to cache the signed-in profile.', error);
+          return false;
+        });
+    }
+    return Promise.resolve(true);
+  }
+
   useEffect(() => {
+    let active = true;
+
     async function restoreSession() {
       try {
-        if (await readToken()) {
-          const result = await apiRequest('/me');
-          setUser(mapApiUser(result.user));
-          setIsAuthenticated(true);
+        const token = await readToken();
+        if (token) {
+          let cachedUser = null;
+          try {
+            cachedUser = await readCachedUser();
+          } catch (error) {
+            console.error('Unable to read the cached profile; validating the saved token online.', error);
+          }
+          if (!active) return;
+          if (cachedUser) {
+            userRef.current = cachedUser;
+            setUserState(cachedUser);
+            setIsAuthenticated(true);
+            setAuthReady(true);
+          }
+
+          try {
+            const result = await apiRequest('/me');
+            if (!active) return;
+            setUser(mapApiUser(result.user));
+            setIsAuthenticated(true);
+          } catch (error) {
+            if (error.status === 401) {
+              await clearToken();
+              await clearCachedUser();
+              if (!active) return;
+              setUser(demoUser);
+              setIsAuthenticated(false);
+            } else {
+              console.error('Unable to refresh the saved session.', error);
+            }
+          }
         }
-      } catch {
-        await clearToken();
+      } catch (error) {
+        console.error('Unable to restore the saved session.', error);
       } finally {
-        setAuthReady(true);
+        if (active) setAuthReady(true);
       }
     }
+
     restoreSession();
+    return () => { active = false; };
   }, []);
 
   async function logout() {
     await clearToken();
+    await clearCachedUser();
     setIsAuthenticated(false);
     setUser(demoUser);
   }

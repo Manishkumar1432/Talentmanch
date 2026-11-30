@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, Pressable, View } from 'react-native';
+import { Image, ScrollView, StatusBar, StyleSheet, Text, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Bell, BookOpenCheck, CalendarClock, ChevronRight, ClipboardList, Search, Sparkles, Target } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +27,10 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Entrance style={styles.topBar}>
           <View>
+            <View style={styles.brandRow}>
+              <Image source={require('../../assets/talentmanch-logo.png')} style={styles.brandLogo} resizeMode="contain" />
+              <Text style={styles.brandName}>Talentmanch</Text>
+            </View>
             <Text style={styles.eyebrow}>{today}</Text>
             <Text style={styles.greeting}>Namaste{firstName ? `, ${firstName}` : ''} <Text style={styles.wave}>✦</Text></Text>
           </View>
@@ -122,6 +126,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas }, content: { paddingHorizontal: 20, paddingBottom: 110 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 9, paddingBottom: 20 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }, brandLogo: { width: 26, height: 26, borderRadius: 6 }, brandName: { color: colors.forest, fontSize: 13, fontWeight: '900' },
   eyebrow: { color: colors.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
   greeting: { color: colors.ink, fontFamily: 'Georgia', fontSize: 25, fontWeight: '700', marginTop: 5 }, wave: { color: '#ED9A54', fontFamily: 'System', fontSize: 20 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 }, iconButton: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },

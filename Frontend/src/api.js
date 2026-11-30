@@ -4,6 +4,15 @@ import * as SecureStore from 'expo-secure-store';
 const defaultApiUrl = 'https://talentmanch.onrender.com/api';
 const apiUrl = (process.env.EXPO_PUBLIC_API_URL || defaultApiUrl).replace(/\/$/, '');
 const tokenKey = 'gurusaathi-auth-token';
+const cachedUserKey = 'gurusaathi-cached-user';
+
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 export async function saveToken(token) {
   if (Platform.OS === 'web') globalThis.localStorage?.setItem(tokenKey, token);
@@ -20,6 +29,28 @@ export async function clearToken() {
   else await SecureStore.deleteItemAsync(tokenKey);
 }
 
+export async function saveCachedUser(user) {
+  const cachedUser = {
+    ...user,
+    photo: typeof user.photo === 'string' && user.photo.startsWith('data:') ? null : user.photo,
+  };
+  const value = JSON.stringify(cachedUser);
+  if (Platform.OS === 'web') globalThis.localStorage?.setItem(cachedUserKey, value);
+  else await SecureStore.setItemAsync(cachedUserKey, value);
+}
+
+export async function readCachedUser() {
+  const value = Platform.OS === 'web'
+    ? globalThis.localStorage?.getItem(cachedUserKey)
+    : await SecureStore.getItemAsync(cachedUserKey);
+  return value ? JSON.parse(value) : null;
+}
+
+export async function clearCachedUser() {
+  if (Platform.OS === 'web') globalThis.localStorage?.removeItem(cachedUserKey);
+  else await SecureStore.deleteItemAsync(cachedUserKey);
+}
+
 export async function apiRequest(path, options = {}) {
   const token = await readToken();
   const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -27,7 +58,7 @@ export async function apiRequest(path, options = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`${apiUrl}${path}`, { ...options, headers });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'The request could not be completed.');
+  if (!response.ok) throw new ApiError(data.message || 'The request could not be completed.', response.status);
   return data;
 }
 

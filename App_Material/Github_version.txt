@@ -5,3 +5,11 @@ git status
 git add .
 git commit -m "Commenty"
 git push origin main
+
+
+              Genrate APK
+eas build --platform android --profile preview
+
+              Genrate AAB
+eas credentials -p android
+eas build --platform android --profile production

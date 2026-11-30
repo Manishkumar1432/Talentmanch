@@ -34,9 +34,9 @@ export default function SignupScreen() {
         body: JSON.stringify({ name: fields.name.trim(), phone: fields.phone.trim(), email: fields.email.trim(), qualification: fields.qualification.trim(), password: fields.password, role, resumeUrl: fields.resumeLink.trim() }),
       });
       await saveToken(result.token);
-      setUser(mapApiUser(result.user));
+      await setUser(mapApiUser(result.user));
       setIsAuthenticated(true);
-      router.replace('/requirement');
+      router.replace('/(tabs)');
     } catch (requestError) {
       setError(requestError.message);
     } finally {

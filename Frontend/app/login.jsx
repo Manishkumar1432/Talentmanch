@@ -29,7 +29,7 @@ export default function LoginScreen() {
       const result = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ identifier: identifier.trim(), password }) });
       await saveToken(result.token);
       const user = mapApiUser(result.user);
-      setUser(user);
+      await setUser(user);
       setIsAuthenticated(true);
       router.replace('/(tabs)');
     } catch (requestError) {
