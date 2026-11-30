@@ -13,7 +13,8 @@ async function authenticate(req, res, next) {
       audience: 'gurusaathi-app',
     });
   } catch (error) {
-    console.warn('JWT verification failed:', error.name, error.message);
+    const expiredAt = error.expiredAt instanceof Date ? error.expiredAt.toISOString() : '';
+    console.warn('JWT verification failed:', error.name, error.message, expiredAt);
     return res.status(401).json({ message: 'Your session is invalid or has expired.' });
   }
 

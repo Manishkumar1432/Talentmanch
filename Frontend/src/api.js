@@ -15,8 +15,16 @@ export class ApiError extends Error {
 }
 
 export async function saveToken(token) {
+  if (typeof token !== 'string' || !token.trim()) {
+    throw new Error('The server did not return a valid sign-in session.');
+  }
+
   if (Platform.OS === 'web') globalThis.localStorage?.setItem(tokenKey, token);
   else await SecureStore.setItemAsync(tokenKey, token);
+
+  if (await readToken() !== token) {
+    throw new Error('The sign-in session could not be verified in device storage. Please try again.');
+  }
 }
 
 export async function readToken() {

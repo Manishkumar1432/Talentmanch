@@ -40,9 +40,12 @@ function publicUser(user) {
 }
 
 function issueToken(user) {
-  return jwt.sign({ role: user.role }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ role: user.role }, process.env.JWT_SECRET, {
     algorithm: 'HS256', subject: user.id, expiresIn: '7d', issuer: 'gurusaathi-api', audience: 'gurusaathi-app',
   });
+  const { exp } = jwt.decode(token);
+  console.info('Issued session JWT, expires at:', new Date(exp * 1000).toISOString());
+  return token;
 }
 
 router.post('/signup', authLimiter, async (req, res) => {
