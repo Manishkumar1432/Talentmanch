@@ -12,7 +12,8 @@ async function authenticate(req, res, next) {
       issuer: 'gurusaathi-api',
       audience: 'gurusaathi-app',
     });
-  } catch {
+  } catch (error) {
+    console.warn('JWT verification failed:', error.name, error.message);
     return res.status(401).json({ message: 'Your session is invalid or has expired.' });
   }
 
