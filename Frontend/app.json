@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "GuruSaathi",
+    "name": "Talentmanch",
     "slug": "gurusaathi",
     "scheme": "gurusaathi",
     "version": "1.1.0",
@@ -17,6 +17,7 @@
     },
     "android": {
       "package": "com.gurusaathi.app",
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/talentmanch-logo.png",

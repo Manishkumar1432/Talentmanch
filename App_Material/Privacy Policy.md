@@ -2,7 +2,8 @@
 
 ![Talentmanch logo](./Talentmanch%20Learning%20Platform%20Logo.png)
 
-**Talentmanch (the learning app currently named GuruSaathi)**  
+**Talentmanch**
+
 **Effective date: November 22, 2026**
 
 > **Before publishing:** Replace the bracketed operator and contact details below with a monitored contact. Confirm the hosting, database, and email providers and their data locations, and establish an account-deletion and retention process. This policy describes the app's current implementation; it is not legal advice.

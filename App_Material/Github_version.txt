@@ -10,6 +10,12 @@ git push origin main
               Genrate APK
 eas build --platform android --profile preview
 
+
               Genrate AAB
 eas credentials -p android
 eas build --platform android --profile production
+
+
+           Change version
+app.json
+packae.json

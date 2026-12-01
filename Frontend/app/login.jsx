@@ -52,7 +52,7 @@ export default function LoginScreen() {
           <FormField label="Password" value={password} onChangeText={setPassword} placeholder="Enter your password" secureTextEntry={!showPassword} error={error} right={<Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={9}>{showPassword ? <EyeOff size={17} color={colors.muted} /> : <Eye size={17} color={colors.muted} />}</Pressable>} />
           <Pressable style={styles.forgot} onPress={() => router.push('/forgot-password')}><Text style={styles.forgotText}>Forgot password?</Text></Pressable>
           <PrimaryButton title={busy ? 'Signing in…' : 'Sign in'} onPress={submit} disabled={busy} icon={LockKeyhole} />
-          <View style={styles.bottomLink}><Text style={styles.bottomText}>New to GuruSaathi? </Text><Pressable onPress={() => router.push('/signup')}><Text style={styles.link}>Create account</Text></Pressable></View>
+          <View style={styles.bottomLink}><Text style={styles.bottomText}>New to Talentmanch? </Text><Pressable onPress={() => router.push('/signup')}><Text style={styles.link}>Create account</Text></Pressable></View>
           <Text style={styles.legal}>By continuing, you agree to our Terms of Service and Privacy Policy.</Text>
         </ScrollView>
       </KeyboardAvoidingView>

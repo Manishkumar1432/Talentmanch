@@ -17,7 +17,7 @@ export default function StudentsScreen() {
   async function contact(person) {
     if (!user.id || !/^[a-f\d]{24}$/i.test(user.id)) return Alert.alert('Demo profile', 'Sign in with an account to send a connection request.');
     try {
-      await apiRequest('/requests', { method: 'POST', body: JSON.stringify({ to: person.id, message: `Hello ${person.name}, I would like to connect on GuruSaathi.` }) });
+      await apiRequest('/requests', { method: 'POST', body: JSON.stringify({ to: person.id, message: `Hello ${person.name}, I would like to connect on Talentmanch.` }) });
       Alert.alert('Request sent', `Your request was sent to ${person.name}.`);
     } catch (requestError) {
       Alert.alert('Could not send request', requestError.message);
