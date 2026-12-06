@@ -57,7 +57,7 @@ export default function RequirementScreen() {
       } else {
         updatedUser = { ...user, subject: subject.trim(), topics, availability, days, availableFrom: from.trim(), availableTo: to.trim(), minAmount: Number(minimum), maxAmount: Number(maximum), budget: `₹${minimum}–${maximum} / hr`, rate: `₹${minimum}–${maximum} / hr` };
       }
-      setUser(updatedUser);
+      await setUser(updatedUser);
       if (router.canGoBack()) router.back();
       else router.replace('/(tabs)');
     } catch (requestError) {
