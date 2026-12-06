@@ -4,14 +4,14 @@ import { router } from 'expo-router';
 import { ArrowLeft, Check, Plus, X } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField, PrimaryButton } from '../src/components/forms';
-import { apiRequest, mapApiUser } from '../src/api';
+import { apiRequest, mapApiUser, readToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { colors } from '../src/theme';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function RequirementScreen() {
-  const { user, setUser, isAuthenticated } = useSession();
+  const { user, setUser, setIsAuthenticated, isAuthenticated } = useSession();
   const isStudent = user.role === 'student';
   const [subject, setSubject] = useState(user.subject || '');
   const [topicDraft, setTopicDraft] = useState('');
@@ -43,21 +43,32 @@ export default function RequirementScreen() {
       setError('Maximum amount must be greater than or equal to the minimum.');
       return;
     }
-    const availability = `${days.join(', ')} · ${from}–${to}`;
     setError('');
     setBusy(true);
     try {
-      let updatedUser;
-      if (isAuthenticated) {
-        const result = await apiRequest('/me/requirements', {
-          method: 'PATCH',
-          body: JSON.stringify({ subject: subject.trim(), topics, availability: { days, from: from.trim(), to: to.trim() }, minAmount: Number(minimum), maxAmount: Number(maximum) }),
-        });
-        updatedUser = mapApiUser(result.user);
-      } else {
-        updatedUser = { ...user, subject: subject.trim(), topics, availability, days, availableFrom: from.trim(), availableTo: to.trim(), minAmount: Number(minimum), maxAmount: Number(maximum), budget: `₹${minimum}–${maximum} / hr`, rate: `₹${minimum}–${maximum} / hr` };
+      if (!await readToken()) {
+        setError('Your session has ended. Sign in again before saving your learning profile.');
+        return;
       }
+      const result = await apiRequest('/me/requirements', {
+        method: 'PATCH',
+        body: JSON.stringify({ subject: subject.trim(), topics, availability: { days, from: from.trim(), to: to.trim() }, minAmount: Number(minimum), maxAmount: Number(maximum) }),
+      });
+      const saved = result.user;
+      if (
+        saved?.subject !== subject.trim()
+        || JSON.stringify(saved?.topics) !== JSON.stringify(topics)
+        || JSON.stringify(saved?.availability?.days) !== JSON.stringify(days)
+        || saved.availability?.from !== from.trim()
+        || saved.availability?.to !== to.trim()
+        || saved.minAmount !== Number(minimum)
+        || saved.maxAmount !== Number(maximum)
+      ) {
+        throw new Error('The server did not confirm your saved learning profile. Please try again.');
+      }
+      const updatedUser = mapApiUser(result.user);
       await setUser(updatedUser);
+      setIsAuthenticated(true);
       if (router.canGoBack()) router.back();
       else router.replace('/(tabs)');
     } catch (requestError) {

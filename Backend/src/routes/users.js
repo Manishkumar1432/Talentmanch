@@ -68,9 +68,12 @@ router.patch('/me/requirements', async (req, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
   if (parsed.data.maxAmount < parsed.data.minAmount) return res.status(400).json({ message: 'Maximum amount must be greater than or equal to minimum amount.' });
-  Object.assign(req.user, parsed.data);
-  await req.user.save();
-  return res.json({ user: publicUser(req.user) });
+  const user = await User.findByIdAndUpdate(req.user.id, { $set: parsed.data }, {
+    new: true,
+    runValidators: true,
+  }).select('+photoData photoMimeType');
+  if (!user) return res.status(404).json({ message: 'Your profile is no longer available.' });
+  return res.json({ user: publicUser(user) });
 });
 
 router.patch('/me/password', async (req, res) => {

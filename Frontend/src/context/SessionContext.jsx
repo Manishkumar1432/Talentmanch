@@ -61,14 +61,17 @@ export function SessionProvider({ children }) {
           } catch (error) {
             if (error.status === 401) {
               await clearToken();
-              await clearCachedUser();
               if (!active) return;
-              setUser(demoUser);
+              setUser(cachedUser || demoUser);
               setIsAuthenticated(false);
             } else {
               console.error('Unable to refresh the saved session.', error);
             }
           }
+        } else {
+          const cachedUser = await readCachedUser();
+          if (!active) return;
+          if (cachedUser) setUser(cachedUser);
         }
       } catch (error) {
         console.error('Unable to restore the saved session.', error);
