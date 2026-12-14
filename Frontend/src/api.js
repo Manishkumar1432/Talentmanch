@@ -5,6 +5,14 @@ const defaultApiUrl = 'https://talentmanch.onrender.com/api';
 const apiUrl = (process.env.EXPO_PUBLIC_API_URL || defaultApiUrl).replace(/\/$/, '');
 const tokenKey = 'gurusaathi-auth-token';
 const cachedUserKey = 'gurusaathi-cached-user';
+// Render free instances can take ~50s to wake up, so keep this generous.
+const requestTimeoutMs = 60000;
+let unauthorizedHandler = null;
+
+// Lets the session layer react when a stored token is rejected by the API.
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -64,9 +72,22 @@ export async function apiRequest(path, options = {}) {
   const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = { ...(isForm ? {} : { 'Content-Type': 'application/json' }), ...options.headers };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`${apiUrl}${path}`, { ...options, headers });
+  const controller = typeof AbortController !== 'undefined' && !options.signal ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), requestTimeoutMs) : null;
+  let response;
+  try {
+    response = await fetch(`${apiUrl}${path}`, { ...options, headers, ...(controller ? { signal: controller.signal } : {}) });
+  } catch (error) {
+    if (error?.name === 'AbortError') throw new ApiError('The server is taking too long to respond. Please try again.', 0);
+    throw new ApiError('Unable to reach the server. Check your internet connection.', 0);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new ApiError(data.message || 'The request could not be completed.', response.status);
+  if (!response.ok) {
+    if (response.status === 401 && token && !path.startsWith('/auth/')) unauthorizedHandler?.();
+    throw new ApiError(data.message || 'The request could not be completed.', response.status);
+  }
   return data;
 }
 

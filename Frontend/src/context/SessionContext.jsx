@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { apiRequest, clearCachedUser, clearToken, mapApiUser, readCachedUser, readToken, saveCachedUser } from '../api';
+import { apiRequest, clearCachedUser, clearToken, mapApiUser, readCachedUser, readToken, saveCachedUser, setUnauthorizedHandler } from '../api';
 
 const demoUser = {
   name: 'Aarav Kapoor', phone: '+91 98765 43210', email: 'aarav.kapoor@email.com',
@@ -33,45 +33,75 @@ export function SessionProvider({ children }) {
   }
 
   useEffect(() => {
+    // Any authenticated request that comes back 401 means the saved token is dead:
+    // drop it so the tabs layout sends the user back to login instead of showing empty data.
+    setUnauthorizedHandler(() => {
+      clearToken().catch(() => {});
+      setIsAuthenticated(false);
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  useEffect(() => {
     let active = true;
+
+    async function fetchProfile(attempts) {
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          return await apiRequest('/me');
+        } catch (error) {
+          if (error.status === 401 || attempt >= attempts) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+          if (!active) throw error;
+        }
+      }
+    }
 
     async function restoreSession() {
       try {
         const token = await readToken();
-        if (token) {
-          let cachedUser = null;
-          try {
-            cachedUser = await readCachedUser();
-          } catch (error) {
-            console.error('Unable to read the cached profile; validating the saved token online.', error);
-          }
-          if (!active) return;
+        let cachedUser = null;
+        try {
+          cachedUser = await readCachedUser();
+        } catch (error) {
+          console.error('Unable to read the cached profile.', error);
+        }
+        if (!active) return;
+
+        if (!token) {
           if (cachedUser) {
             userRef.current = cachedUser;
             setUserState(cachedUser);
-            setIsAuthenticated(true);
-            setAuthReady(true);
           }
+          return;
+        }
 
-          try {
-            const result = await apiRequest('/me');
-            if (!active) return;
-            setUser(mapApiUser(result.user));
-            setIsAuthenticated(true);
-          } catch (error) {
-            if (error.status === 401) {
-              await clearToken();
-              if (!active) return;
-              setUser(cachedUser || demoUser);
-              setIsAuthenticated(false);
-            } else {
-              console.error('Unable to refresh the saved session.', error);
-            }
-          }
-        } else {
-          const cachedUser = await readCachedUser();
+        if (cachedUser) {
+          // Show the cached profile right away; refresh it from the API in the background.
+          userRef.current = cachedUser;
+          setUserState(cachedUser);
+          setIsAuthenticated(true);
+          setAuthReady(true);
+        }
+
+        try {
+          const result = await fetchProfile(cachedUser ? 2 : 3);
           if (!active) return;
-          if (cachedUser) setUser(cachedUser);
+          await setUser(mapApiUser(result.user));
+          setIsAuthenticated(true);
+        } catch (error) {
+          if (!active) return;
+          if (error.status === 401) {
+            await clearToken();
+            setIsAuthenticated(false);
+          } else if (!cachedUser) {
+            // Token is still valid but the profile could not be loaded and nothing is cached.
+            // Stay signed out for this launch without deleting the token, so the next launch can retry.
+            console.error('Unable to load the saved profile.', error);
+            setIsAuthenticated(false);
+          } else {
+            console.error('Unable to refresh the saved session.', error);
+          }
         }
       } catch (error) {
         console.error('Unable to restore the saved session.', error);
