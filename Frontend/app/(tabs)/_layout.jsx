@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { BookOpen, GraduationCap, House, UserRound } from 'lucide-react-native';
 import { useSession } from '../../src/context/SessionContext';
 import { colors } from '../../src/theme';
@@ -11,7 +11,9 @@ const tabs = [
 ];
 
 export default function TabLayout() {
-  const { user } = useSession();
+  const { user, authReady, isAuthenticated } = useSession();
+  // Session expired or was rejected while the app was closed: send the user to sign in again.
+  if (authReady && !isAuthenticated) return <Redirect href="/login" />;
   return (
     <Tabs screenOptions={{
       headerShown: false,
