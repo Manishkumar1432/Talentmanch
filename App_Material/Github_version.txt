@@ -1,4 +1,4 @@
-v 1.1.1
+v 1.1.2
 
               Commit stapes:-
 git status
@@ -23,6 +23,6 @@ eas credentials -p android
 eas build --platform android --profile production
 
 
-           Change version
+               Change Version
 app.json
 packae.json

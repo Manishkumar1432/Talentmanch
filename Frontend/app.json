@@ -3,7 +3,7 @@
     "name": "Talentmanch",
     "slug": "gurusaathi",
     "scheme": "gurusaathi",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/talentmanch-logo.png",
     "splash": {
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.gurusaathi.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/talentmanch-logo.png",
@@ -45,6 +45,6 @@
         "projectId": "5dc0f3df-1a5e-4724-aaf3-d7813d7a8ea0"
       }
     },
-    "owner": "manish1432"
+    "owner": "talentmanch"
   }
 }
