@@ -66,6 +66,8 @@ export function SessionProvider({ children }) {
         } catch (error) {
           console.error('Unable to read the cached profile.', error);
         }
+        // Older builds could cache an empty profile (id only); treat that as no cache.
+        if (cachedUser && !(cachedUser.role && cachedUser.name)) cachedUser = null;
         if (!active) return;
 
         if (!token) {
@@ -87,8 +89,16 @@ export function SessionProvider({ children }) {
         try {
           const result = await fetchProfile(cachedUser ? 2 : 3);
           if (!active) return;
-          await setUser(mapApiUser(result.user));
-          setIsAuthenticated(true);
+          const freshUser = mapApiUser(result.user || {});
+          if (freshUser.id && freshUser.role && freshUser.name) {
+            await setUser(freshUser);
+            setIsAuthenticated(true);
+          } else if (!cachedUser) {
+            // Incomplete profile from the server: never cache or show it as the signed-in user.
+            throw new Error('The server returned an incomplete profile.');
+          } else {
+            console.warn('Ignoring an incomplete profile from /me; keeping the cached profile.');
+          }
         } catch (error) {
           if (!active) return;
           if (error.status === 401) {

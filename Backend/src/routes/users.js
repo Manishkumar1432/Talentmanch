@@ -21,7 +21,7 @@ const availabilitySchema = z.object({
 router.use(authenticate);
 
 router.get('/me', async (req, res) => {
-  const user = await User.findById(req.user.id).select('+photoData photoMimeType');
+  const user = await User.findById(req.user.id).select('+photoData +photoMimeType');
   return res.json({ user: publicUser(user) });
 });
 
@@ -71,7 +71,7 @@ router.patch('/me/requirements', async (req, res) => {
   const user = await User.findByIdAndUpdate(req.user.id, { $set: parsed.data }, {
     new: true,
     runValidators: true,
-  }).select('+photoData photoMimeType');
+  }).select('+photoData +photoMimeType');
   if (!user) return res.status(404).json({ message: 'Your profile is no longer available.' });
   return res.json({ user: publicUser(user) });
 });
@@ -127,7 +127,7 @@ router.get('/people/:id', async (req, res) => {
   });
   if (!connected) return res.status(403).json({ message: 'You can view this profile after the connection is accepted.' });
 
-  const person = await User.findById(parsed.data).select('+photoData photoMimeType');
+  const person = await User.findById(parsed.data).select('+photoData +photoMimeType');
   if (!person) return res.status(404).json({ message: 'That profile is not available.' });
   return res.json({ user: publicUser(person) });
 });
