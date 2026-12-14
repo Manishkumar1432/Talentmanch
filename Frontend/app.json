@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.gurusaathi.app",
-      "versionCode": 1,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/talentmanch-logo.png",

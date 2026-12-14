@@ -2,6 +2,7 @@ const { Router } = require('express');
 const multer = require('multer');
 const { z } = require('zod');
 const User = require('../models/User');
+const LearningData = require('../models/LearningData');
 const ConnectionRequest = require('../models/ConnectionRequest');
 const { authenticate, allowRoles } = require('../middleware/auth');
 const { publicUser } = require('./auth');
@@ -22,7 +23,8 @@ router.use(authenticate);
 
 router.get('/me', async (req, res) => {
   const user = await User.findById(req.user.id).select('+photoData +photoMimeType');
-  return res.json({ user: publicUser(user) });
+  const learningData = await LearningData.findOne({ userId: req.user.id }).lean();
+  return res.json({ user: publicUser(user, learningData) });
 });
 
 router.put('/me/photo', photoUpload.single('photo'), async (req, res) => {
@@ -54,7 +56,8 @@ router.patch('/me', async (req, res) => {
   if (parsed.data.phone) parsed.data.phone = parsed.data.phone.replace(/[\s-]/g, '');
   Object.assign(req.user, parsed.data);
   await req.user.save();
-  return res.json({ user: publicUser(req.user) });
+  const learningData = await LearningData.findOne({ userId: req.user.id }).lean();
+  return res.json({ user: publicUser(req.user, learningData) });
 });
 
 router.patch('/me/requirements', async (req, res) => {
@@ -68,12 +71,19 @@ router.patch('/me/requirements', async (req, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
   if (parsed.data.maxAmount < parsed.data.minAmount) return res.status(400).json({ message: 'Maximum amount must be greater than or equal to minimum amount.' });
-  const user = await User.findByIdAndUpdate(req.user.id, { $set: parsed.data }, {
-    new: true,
-    runValidators: true,
-  }).select('+photoData +photoMimeType');
+  const learningData = await LearningData.findOneAndUpdate(
+    { userId: req.user.id },
+    { $set: parsed.data, $setOnInsert: { userId: req.user.id } },
+    {
+      new: true,
+      runValidators: true,
+      upsert: true,
+      setDefaultsOnInsert: true,
+    },
+  ).lean();
+  const user = await User.findById(req.user.id).select('+photoData +photoMimeType');
   if (!user) return res.status(404).json({ message: 'Your profile is no longer available.' });
-  return res.json({ user: publicUser(user) });
+  return res.json({ user: publicUser(user, learningData) });
 });
 
 router.patch('/me/password', async (req, res) => {
@@ -92,10 +102,14 @@ router.get('/people', async (req, res) => {
     : req.user.role === 'student' ? 'teacher' : 'student';
   const filter = { role };
   if (typeof req.query.subject === 'string' && req.query.subject.trim()) {
-    filter.subject = { $regex: req.query.subject.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    const subjectRegex = { $regex: req.query.subject.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    const matchingProfiles = await LearningData.find({ subject: subjectRegex }).select('userId').lean();
+    filter._id = { $in: matchingProfiles.map((profile) => profile.userId) };
   }
-  const people = await User.find(filter).select('name qualification role photoUrl photoData photoMimeType resumeUrl subject topics availability minAmount maxAmount').sort({ updatedAt: -1 }).limit(50).lean();
+  const people = await User.find(filter).select('name qualification role photoUrl photoData photoMimeType resumeUrl').sort({ updatedAt: -1 }).limit(50).lean();
   const personIds = people.map((person) => person._id);
+  const learningProfiles = personIds.length ? await LearningData.find({ userId: { $in: personIds } }).lean() : [];
+  const learningByUser = new Map(learningProfiles.map((profile) => [String(profile.userId), profile]));
   const acceptedConnections = personIds.length ? await ConnectionRequest.find({
     status: 'accepted',
     $or: [
@@ -106,12 +120,20 @@ router.get('/people', async (req, res) => {
   const connectedIds = new Set(acceptedConnections.map((connection) => (
     String(connection.from) === String(req.user.id) ? String(connection.to) : String(connection.from)
   )));
-  return res.json({ people: people.map(({ _id, photoData, photoMimeType, ...person }) => ({
-    id: _id,
-    ...person,
-    isConnected: connectedIds.has(String(_id)),
-    photoUrl: person.photoUrl || (photoData && photoMimeType ? `data:${photoMimeType};base64,${photoData.toString('base64')}` : ''),
-  })) });
+  return res.json({ people: people.map(({ _id, photoData, photoMimeType, ...person }) => {
+    const learning = learningByUser.get(String(_id));
+    return {
+      id: _id,
+      ...person,
+      subject: learning?.subject || '',
+      topics: learning?.topics || [],
+      availability: learning?.availability || { days: [], from: '', to: '' },
+      minAmount: learning?.minAmount ?? null,
+      maxAmount: learning?.maxAmount ?? null,
+      isConnected: connectedIds.has(String(_id)),
+      photoUrl: person.photoUrl || (photoData && photoMimeType ? `data:${photoMimeType};base64,${photoData.toString('base64')}` : ''),
+    };
+  }) });
 });
 
 router.get('/people/:id', async (req, res) => {
@@ -129,7 +151,8 @@ router.get('/people/:id', async (req, res) => {
 
   const person = await User.findById(parsed.data).select('+photoData +photoMimeType');
   if (!person) return res.status(404).json({ message: 'That profile is not available.' });
-  return res.json({ user: publicUser(person) });
+  const learningData = await LearningData.findOne({ userId: person._id }).lean();
+  return res.json({ user: publicUser(person, learningData) });
 });
 
 router.post('/requests', async (req, res) => {
@@ -146,10 +169,18 @@ router.post('/requests', async (req, res) => {
 
 router.get('/requests', async (req, res) => {
   const requests = await ConnectionRequest.find({ $or: [{ from: req.user.id }, { to: req.user.id }] })
-    .populate('from', 'name role photoUrl subject')
-    .populate('to', 'name role photoUrl subject')
+    .populate('from', 'name role photoUrl')
+    .populate('to', 'name role photoUrl')
     .sort({ createdAt: -1 }).limit(100).lean();
-  return res.json({ requests: requests.map(({ _id, ...request }) => ({ id: _id, ...request })) });
+  const personIds = requests.flatMap(({ from, to }) => [from?._id, to?._id]).filter(Boolean);
+  const learningProfiles = personIds.length ? await LearningData.find({ userId: { $in: personIds } }).select('userId subject').lean() : [];
+  const subjectByUser = new Map(learningProfiles.map((profile) => [String(profile.userId), profile.subject]));
+  return res.json({ requests: requests.map(({ _id, ...request }) => ({
+    id: _id,
+    ...request,
+    from: request.from ? { ...request.from, subject: subjectByUser.get(String(request.from._id)) || '' } : request.from,
+    to: request.to ? { ...request.to, subject: subjectByUser.get(String(request.to._id)) || '' } : request.to,
+  })) });
 });
 
 router.patch('/requests/:id', allowRoles('teacher', 'student'), async (req, res) => {

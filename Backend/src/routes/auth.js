@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const { z } = require('zod');
 const User = require('../models/User');
+const LearningData = require('../models/LearningData');
 
 const router = Router();
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: 'draft-8', legacyHeaders: false });
@@ -20,7 +21,7 @@ const signupSchema = z.object({
   resumeUrl: z.string().url().optional().or(z.literal('')),
 });
 
-function publicUser(user) {
+function publicUser(user, learningData = null) {
   return {
     id: user.id,
     name: user.name,
@@ -31,11 +32,11 @@ function publicUser(user) {
     photoUrl: user.photoUrl || (user.photoData && user.photoMimeType ? `data:${user.photoMimeType};base64,${user.photoData.toString('base64')}` : ''),
     resumeUrl: user.resumeUrl,
     resumeName: user.resumeName,
-    subject: user.subject,
-    topics: user.topics,
-    availability: user.availability,
-    minAmount: user.minAmount,
-    maxAmount: user.maxAmount,
+    subject: learningData?.subject || '',
+    topics: learningData?.topics || [],
+    availability: learningData?.availability || { days: [], from: '', to: '' },
+    minAmount: learningData?.minAmount ?? null,
+    maxAmount: learningData?.maxAmount ?? null,
   };
 }
 
@@ -70,7 +71,8 @@ router.post('/login', authLimiter, async (req, res) => {
   if (!user || !(await user.comparePassword(parsed.data.password))) {
     return res.status(401).json({ message: 'Email/mobile or password is incorrect.' });
   }
-  return res.json({ token: issueToken(user), user: publicUser(user) });
+  const learningData = await LearningData.findOne({ userId: user._id }).lean();
+  return res.json({ token: issueToken(user), user: publicUser(user, learningData) });
 });
 
 const RESET_CODE_TTL_MINUTES = 10;

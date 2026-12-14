@@ -1,10 +1,17 @@
-v2
+v 1.1.1
 
               Commit stapes:-
 git status
 git add .
 git commit -m "Commenty"
 git push origin main
+
+
+              Pull Code:-
+git status
+git pull origin main
+git log -1
+
 
 
               Genrate APK
