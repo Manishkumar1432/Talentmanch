@@ -46,6 +46,25 @@ export default function RequirementScreen() {
     setError('');
     setBusy(true);
     try {
+      if (!isAuthenticated) {
+        await setUser((current) => ({
+          ...current,
+          subject: subject.trim(),
+          topics,
+          availability: `${days.join(', ')} · ${from.trim()}–${to.trim()}`,
+          days,
+          availableFrom: from.trim(),
+          availableTo: to.trim(),
+          minAmount: Number(minimum),
+          maxAmount: Number(maximum),
+          budget: `₹${Number(minimum)}–${Number(maximum)} / hr`,
+          rate: `₹${Number(minimum)}–${Number(maximum)} / hr`,
+        }));
+        setIsAuthenticated(false);
+        if (router.canGoBack()) router.back();
+        else router.replace('/(tabs)');
+        return;
+      }
       if (!await readToken()) {
         setError('Your session has ended. Sign in again before saving your learning profile.');
         return;
@@ -54,17 +73,8 @@ export default function RequirementScreen() {
         method: 'PATCH',
         body: JSON.stringify({ subject: subject.trim(), topics, availability: { days, from: from.trim(), to: to.trim() }, minAmount: Number(minimum), maxAmount: Number(maximum) }),
       });
-      const saved = result.user;
-      if (
-        saved?.subject !== subject.trim()
-        || JSON.stringify(saved?.topics) !== JSON.stringify(topics)
-        || JSON.stringify(saved?.availability?.days) !== JSON.stringify(days)
-        || saved.availability?.from !== from.trim()
-        || saved.availability?.to !== to.trim()
-        || saved.minAmount !== Number(minimum)
-        || saved.maxAmount !== Number(maximum)
-      ) {
-        throw new Error('The server did not confirm your saved learning profile. Please try again.');
+      if (!result.user || typeof result.user !== 'object') {
+        throw new Error('The server returned an invalid response after saving your learning profile. Refresh your profile to verify it.');
       }
       const updatedUser = mapApiUser(result.user);
       await setUser(updatedUser);

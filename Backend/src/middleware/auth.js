@@ -19,7 +19,10 @@ async function authenticate(req, res, next) {
   }
 
   const user = await User.findById(payload.sub);
-  if (!user || user.role !== payload.role) return res.status(401).json({ message: 'Your session is no longer valid.' });
+  if (!user) {
+    return res.status(401).json({ message: 'Your account record is missing. Restore the users collection from a MongoDB backup or create a new account.' });
+  } 
+  if (user.role !== payload.role) return res.status(401).json({ message: 'Your session is no longer valid.' });
   req.user = user;
   return next();
 }
