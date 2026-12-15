@@ -43,9 +43,9 @@ export default function ChatScreen() {
       socket.on('connect_error', (connectError) => {
         setConnected(false);
         setLoading(false);
-        setError(connectError?.message === 'Authentication required.'
-          ? 'Your chat session has expired. Please sign in again.'
-          : 'Unable to connect to real-time chat. Please check your internet and try again.');
+        apiRequest(`/chat/${encodeURIComponent(targetId)}/messages`)
+          .then((result) => setMessages(result.messages || []))
+          .catch((requestError) => setError(requestError.message));
       });
       socket.on('disconnect', () => setConnected(false));
       socket.on('chat:message', (message) => {
