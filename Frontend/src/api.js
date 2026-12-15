@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 
 const defaultApiUrl = 'https://talentmanch.onrender.com/api';
 const apiUrl = (process.env.EXPO_PUBLIC_API_URL || defaultApiUrl).replace(/\/$/, '');
+export const getApiBaseUrl = () => apiUrl.replace(/\/api$/, '');
 const tokenKey = 'gurusaathi-auth-token';
 const cachedUserKey = 'gurusaathi-cached-user';
 // Render free instances can take ~50s to wake up, so keep this generous.

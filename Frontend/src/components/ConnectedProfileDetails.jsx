@@ -28,8 +28,6 @@ export default function ConnectedProfileDetails({ personId }) {
       {profile ? <>
         <Text style={styles.section}>PERSONAL PROFILE</Text>
         <Text style={styles.label}>Qualification</Text><Text style={styles.value}>{profile.qualification || 'Not provided'}</Text>
-        <Text style={styles.label}>Email</Text><Text style={styles.value}>{profile.email || 'Not provided'}</Text>
-        <Text style={styles.label}>Mobile number</Text><Text style={styles.value}>{profile.phone || 'Not provided'}</Text>
         <Text style={styles.section}>LEARNING PROFILE</Text>
         <Text style={styles.label}>Subject</Text><Text style={styles.value}>{profile.subject || 'Not provided'}</Text>
         <Text style={styles.label}>Topics</Text><Text style={styles.value}>{profile.topics?.length ? profile.topics.join(', ') : 'Not provided'}</Text>

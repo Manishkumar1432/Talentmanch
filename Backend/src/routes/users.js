@@ -4,6 +4,7 @@ const { z } = require('zod');
 const User = require('../models/User');
 const LearningData = require('../models/LearningData');
 const ConnectionRequest = require('../models/ConnectionRequest');
+const Message = require('../models/Message');
 const { authenticate, allowRoles } = require('../middleware/auth');
 const { publicUser } = require('./auth');
 
@@ -65,8 +66,8 @@ router.patch('/me/requirements', async (req, res) => {
     subject: z.string().trim().min(2).max(100),
     topics: z.array(z.string().trim().min(1).max(80)).min(1).max(30),
     availability: availabilitySchema,
-    minAmount: z.number().min(0).max(1000000),
-    maxAmount: z.number().min(0).max(1000000),
+    minAmount: z.number().min(50).max(5000),
+    maxAmount: z.number().min(50).max(5000),
   }).strict();
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
@@ -136,6 +137,48 @@ router.get('/people', async (req, res) => {
   }) });
 });
 
+router.get('/chat/:personId/messages', async (req, res) => {
+  const parsed = z.string().regex(/^[a-f\d]{24}$/i).safeParse(req.params.personId);
+  if (!parsed.success) return res.status(400).json({ message: 'Choose a valid conversation.' });
+  const accepted = await ConnectionRequest.exists({
+    status: 'accepted',
+    $or: [{ from: req.user.id, to: parsed.data }, { from: parsed.data, to: req.user.id }],
+  });
+  if (!accepted) return res.status(403).json({ message: 'Chat is available only after the connection is accepted.' });
+  const messages = await Message.find({
+    $or: [
+      { from: req.user.id, to: parsed.data },
+      { from: parsed.data, to: req.user.id },
+    ],
+  }).sort({ createdAt: 1 }).limit(200).lean();
+  return res.json({ messages: messages.map((message) => ({
+    id: message._id,
+    from: message.from,
+    to: message.to,
+    text: message.text,
+    createdAt: message.createdAt,
+  })) });
+});
+
+router.post('/chat/:personId/messages', async (req, res) => {
+  const parsedId = z.string().regex(/^[a-f\d]{24}$/i).safeParse(req.params.personId);
+  const parsedBody = z.object({ text: z.string().trim().min(1).max(2000) }).safeParse(req.body);
+  if (!parsedId.success || !parsedBody.success) return res.status(400).json({ message: 'Enter a valid message.' });
+  const accepted = await ConnectionRequest.exists({
+    status: 'accepted',
+    $or: [{ from: req.user.id, to: parsedId.data }, { from: parsedId.data, to: req.user.id }],
+  });
+  if (!accepted) return res.status(403).json({ message: 'Chat is available only after the connection is accepted.' });
+  const message = await Message.create({ from: req.user.id, to: parsedId.data, text: parsedBody.data.text });
+  return res.status(201).json({ message: {
+    id: message.id,
+    from: String(message.from),
+    to: String(message.to),
+    text: message.text,
+    createdAt: message.createdAt,
+  } });
+});
+
 router.get('/people/:id', async (req, res) => {
   const parsed = z.string().regex(/^[a-f\d]{24}$/i).safeParse(req.params.id);
   if (!parsed.success) return res.status(400).json({ message: 'Choose a valid profile.' });
@@ -152,7 +195,10 @@ router.get('/people/:id', async (req, res) => {
   const person = await User.findById(parsed.data).select('+photoData +photoMimeType');
   if (!person) return res.status(404).json({ message: 'That profile is not available.' });
   const learningData = await LearningData.findOne({ userId: person._id }).lean();
-  return res.json({ user: publicUser(person, learningData) });
+  const profile = publicUser(person, learningData);
+  delete profile.phone;
+  delete profile.email;
+  return res.json({ user: profile });
 });
 
 router.post('/requests', async (req, res) => {

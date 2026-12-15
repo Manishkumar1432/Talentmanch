@@ -24,6 +24,7 @@ export default function RootLayout() {
           <Stack.Screen name="forgot-password" />
           <Stack.Screen name="change-password" />
           <Stack.Screen name="requests" />
+          <Stack.Screen name="chat" />
           <Stack.Screen name="requirement" />
           <Stack.Screen name="edit-profile" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack>
