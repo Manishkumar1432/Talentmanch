@@ -7,9 +7,11 @@ import ConnectedProfileDetails from '../../src/components/ConnectedProfileDetail
 import { useSession } from '../../src/context/SessionContext';
 import { usePeople } from '../../src/hooks/usePeople';
 import { apiRequest } from '../../src/api';
-import { colors } from '../../src/theme';
+import { useAppTheme } from '../../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../../src/theme';
 
 export default function StudentsScreen() {
+  useAppTheme();
   const { user } = useSession();
   const [query, setQuery] = useState('');
   const [expandedProfileId, setExpandedProfileId] = useState('');
@@ -30,7 +32,7 @@ export default function StudentsScreen() {
           <Text style={styles.kicker}>{user.role === 'teacher' ? 'FIND YOUR NEXT STUDENT' : 'YOUR LEARNING COMMUNITY'}</Text>
           <Text style={styles.title}>{user.role === 'teacher' ? 'Learners' : 'Study circles'}</Text>
           <Text style={styles.subtitle}>{user.role === 'teacher' ? 'Motivated students, ready to learn.' : 'Find people learning the same things.'}</Text>
-          <View style={styles.searchRow}><Search size={18} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search subject, topic, name" placeholderTextColor="#9AA39C" style={styles.searchInput} /><Pressable accessibilityLabel="Filters"><SlidersHorizontal size={18} color={colors.forest} /></Pressable></View>
+          <View style={styles.searchRow}><Search size={18} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search subject, topic, name" placeholderTextColor={colors.muted} style={styles.searchInput} /><Pressable accessibilityLabel="Filters"><SlidersHorizontal size={18} color={colors.forest} /></Pressable></View>
           <SectionTitle title="Recently active" action={`${visible.length} people`} />
           {loading ? <Text style={styles.empty}>Loading learners…</Text> : null}
           {visible.map((person) => <View key={person.id}>
@@ -44,4 +46,4 @@ export default function StudentsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, content: { padding: 20, paddingBottom: 30 }, kicker: { color: colors.forest, letterSpacing: 1.1, fontSize: 9, fontWeight: '900', marginTop: 14 }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 32, fontWeight: '700', marginTop: 6 }, subtitle: { color: colors.muted, fontSize: 13, marginTop: 4, marginBottom: 20 }, searchRow: { height: 48, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13, gap: 10, marginBottom: 24 }, searchInput: { flex: 1, color: colors.ink, fontSize: 13 }, empty: { color: colors.muted, textAlign: 'center', padding: 22 } });
+const styles = createThemedStyles(() => StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, content: { padding: 20, paddingBottom: 30 }, kicker: { color: colors.forest, letterSpacing: 1.1, fontSize: 9, fontWeight: '900', marginTop: 14 }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 32, fontWeight: '700', marginTop: 6 }, subtitle: { color: colors.muted, fontSize: 13, marginTop: 4, marginBottom: 20 }, searchRow: { height: 48, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13, gap: 10, marginBottom: 24 }, searchInput: { flex: 1, color: colors.ink, fontSize: 13 }, empty: { color: colors.muted, textAlign: 'center', padding: 22 } }));

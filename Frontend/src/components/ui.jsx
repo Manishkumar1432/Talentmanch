@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowUpRight, BadgeCheck, Clock3, IndianRupee, Star } from 'lucide-react-native';
-import { colors } from '../theme';
+import { colors, createThemedStyles } from '../theme';
 
 export function Entrance({ children, delay = 0, style }) {
   const [opacity] = useState(() => new Animated.Value(0));
@@ -66,7 +66,7 @@ export function PersonCard({ person, role = 'teacher', onPress, isConnected = fa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   initials: { color: colors.forest, fontWeight: '800' },
   sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
@@ -78,16 +78,16 @@ const styles = StyleSheet.create({
   nameLine: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   personName: { color: colors.ink, fontWeight: '800', fontSize: 15, flexShrink: 1 },
   qualification: { color: colors.muted, fontSize: 12 },
-  rating: { backgroundColor: '#FFF6DF', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', gap: 4, alignItems: 'center' },
+  rating: { backgroundColor: colors.ratingSurface, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', gap: 4, alignItems: 'center' },
   ratingText: { color: colors.ink, fontWeight: '800', fontSize: 12 },
   subjectRow: { marginTop: 15 },
   subjectText: { color: colors.forest, fontSize: 14, fontWeight: '800' },
   topicRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 },
   topicChip: { backgroundColor: colors.canvas, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 6 },
-  topicText: { color: '#66726A', fontSize: 11, fontWeight: '600' },
+  topicText: { color: colors.muted, fontSize: 11, fontWeight: '600' },
   cardFooter: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 14, paddingTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   detailLine: { flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1 },
   detailText: { color: colors.ink, fontWeight: '700', fontSize: 12 },
   connectButton: { backgroundColor: colors.forest, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 5 },
   connectText: { color: colors.paper, fontSize: 12, fontWeight: '800' },
-});
+}));

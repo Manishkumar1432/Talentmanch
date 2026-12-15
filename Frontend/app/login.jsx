@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest, mapApiUser, saveToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
-import { colors } from '../src/theme';
+import { useAppTheme } from '../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../src/theme';
 
 export default function LoginScreen() {
+  useAppTheme();
   const { setUser, setIsAuthenticated } = useSession();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -41,8 +43,8 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
+        <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/signup')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.brandMark}><Sparkles size={20} color={colors.lime} /></View>
           <Text style={styles.eyebrow}>WELCOME BACK</Text>
@@ -60,4 +62,4 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { paddingHorizontal: 24, paddingBottom: 30 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line, marginTop: 8, marginBottom: 25 }, brandMark: { width: 43, height: 43, borderRadius: 14, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center', marginBottom: 20 }, eyebrow: { color: colors.forest, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }, title: { fontFamily: 'Georgia', fontSize: 32, lineHeight: 37, fontWeight: '700', color: colors.ink, marginTop: 9 }, subtitle: { color: colors.muted, fontSize: 13, marginTop: 8, marginBottom: 27 }, forgot: { alignSelf: 'flex-end', marginTop: -3, marginBottom: 18 }, forgotText: { color: colors.forest, fontWeight: '800', fontSize: 12 }, bottomLink: { flexDirection: 'row', justifyContent: 'center', marginTop: 22 }, bottomText: { color: colors.muted, fontSize: 12 }, link: { color: colors.forest, fontWeight: '800', fontSize: 12 }, legal: { color: '#9AA39C', fontSize: 10, lineHeight: 15, textAlign: 'center', marginTop: 27, paddingHorizontal: 12 } });
+const styles = createThemedStyles(() => StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { paddingHorizontal: 24, paddingBottom: 70 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line, marginTop: 8, marginBottom: 25 }, brandMark: { width: 43, height: 43, borderRadius: 14, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center', marginBottom: 20 }, eyebrow: { color: colors.forest, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }, title: { fontFamily: 'Georgia', fontSize: 32, lineHeight: 37, fontWeight: '700', color: colors.ink, marginTop: 9 }, subtitle: { color: colors.muted, fontSize: 13, marginTop: 8, marginBottom: 27 }, forgot: { alignSelf: 'flex-end', marginTop: -3, marginBottom: 18 }, forgotText: { color: colors.forest, fontWeight: '800', fontSize: 12 }, bottomLink: { flexDirection: 'row', justifyContent: 'center', marginTop: 22 }, bottomText: { color: colors.muted, fontSize: 12 }, link: { color: colors.forest, fontWeight: '800', fontSize: 12 }, legal: { color: colors.muted, fontSize: 10, lineHeight: 15, textAlign: 'center', marginTop: 27, paddingHorizontal: 12 } }));

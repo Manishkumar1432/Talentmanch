@@ -5,9 +5,11 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, MailCheck } from 'lucide-react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest } from '../src/api';
-import { colors } from '../src/theme';
+import { useAppTheme } from '../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../src/theme';
 
 export default function ForgotPasswordScreen() {
+  useAppTheme();
   const [step, setStep] = useState('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -72,8 +74,8 @@ export default function ForgotPasswordScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
+        <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={handleBack}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.icon}><Icon size={24} color={colors.forest} /></View>
           <Text style={styles.kicker}>ACCOUNT RECOVERY</Text>
@@ -95,4 +97,4 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { padding: 24 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line, marginTop: 8, marginBottom: 28 }, icon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', marginBottom: 21 }, kicker: { color: colors.forest, fontSize: 9, letterSpacing: 1.4, fontWeight: '900' }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 30, lineHeight: 36, fontWeight: '700', marginTop: 8 }, subtitle: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8, marginBottom: 24 }, notice: { color: colors.forest, fontSize: 11, marginBottom: 12 }, resend: { alignItems: 'center', padding: 16 }, resendText: { color: colors.forest, fontSize: 12, fontWeight: '800' }, done: { minHeight: 50, backgroundColor: colors.forest, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, doneText: { color: colors.paper, fontSize: 13, fontWeight: '800' } });
+const styles = createThemedStyles(() => StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 70 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line, marginTop: 8, marginBottom: 28 }, icon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', marginBottom: 21 }, kicker: { color: colors.forest, fontSize: 9, letterSpacing: 1.4, fontWeight: '900' }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 30, lineHeight: 36, fontWeight: '700', marginTop: 8 }, subtitle: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8, marginBottom: 24 }, notice: { color: colors.forest, fontSize: 11, marginBottom: 12 }, resend: { alignItems: 'center', padding: 16 }, resendText: { color: colors.forest, fontSize: 12, fontWeight: '800' }, done: { minHeight: 50, backgroundColor: colors.forest, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, doneText: { color: colors.paper, fontSize: 13, fontWeight: '800' } }));

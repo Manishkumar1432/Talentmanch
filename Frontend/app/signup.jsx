@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField, PrimaryButton, RoleSwitch } from '../src/components/forms';
 import { apiRequest, mapApiUser, saveToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
-import { colors } from '../src/theme';
+import { useAppTheme } from '../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../src/theme';
 
 export default function SignupScreen() {
+  useAppTheme();
   const { setUser, setIsAuthenticated } = useSession();
   const [role, setRole] = useState('student');
   const [fields, setFields] = useState({ name: '', phone: '', email: '', qualification: '', password: '', confirm: '', resumeLink: '' });
@@ -46,8 +48,8 @@ export default function SignupScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
+        <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/login')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <Text style={styles.eyebrow}>YOUR NEXT CHAPTER</Text>
           <Text style={styles.title}>Create your{ '\n' }learning profile.</Text>
@@ -68,4 +70,4 @@ export default function SignupScreen() {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { paddingHorizontal: 24, paddingBottom: 32 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line, marginTop: 8, marginBottom: 24 }, eyebrow: { color: colors.forest, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }, title: { fontFamily: 'Georgia', fontSize: 31, lineHeight: 36, fontWeight: '700', color: colors.ink, marginTop: 8 }, subtitle: { color: colors.muted, fontSize: 12, marginTop: 7, marginBottom: 22 }, bottomLink: { flexDirection: 'row', justifyContent: 'center', marginTop: 21 }, bottomText: { color: colors.muted, fontSize: 12 }, link: { color: colors.forest, fontWeight: '800', fontSize: 12 }, twoFields: { flexDirection: 'row' }, full: { flex: 1 } });
+const styles = createThemedStyles(() => StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { paddingHorizontal: 24, paddingBottom: 70 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line, marginTop: 8, marginBottom: 24 }, eyebrow: { color: colors.forest, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }, title: { fontFamily: 'Georgia', fontSize: 31, lineHeight: 36, fontWeight: '700', color: colors.ink, marginTop: 8 }, subtitle: { color: colors.muted, fontSize: 12, marginTop: 7, marginBottom: 22 }, bottomLink: { flexDirection: 'row', justifyContent: 'center', marginTop: 21 }, bottomText: { color: colors.muted, fontSize: 12 }, link: { color: colors.forest, fontWeight: '800', fontSize: 12 }, twoFields: { flexDirection: 'row' }, full: { flex: 1 } }));

@@ -1,16 +1,19 @@
 import { Redirect, Tabs } from 'expo-router';
-import { BookOpen, GraduationCap, House, UserRound } from 'lucide-react-native';
+import { ClipboardList, GraduationCap, House, UserRound, UserRoundPen } from 'lucide-react-native';
 import { useSession } from '../../src/context/SessionContext';
+import { useAppTheme } from '../../src/context/ThemeContext';
 import { colors } from '../../src/theme';
 
 const tabs = [
   { name: 'index', label: 'Home', Icon: House },
   { name: 'students', label: 'Student', Icon: GraduationCap },
-  { name: 'teachers', label: 'Teacher', Icon: BookOpen },
+  { name: 'teachers', label: 'Teacher', Icon: UserRoundPen },
+  { name: 'requests', label: 'Requests', Icon: ClipboardList },
   { name: 'profile', label: 'Profile', Icon: UserRound },
 ];
 
 export default function TabLayout() {
+  useAppTheme();
   const { user, authReady, isAuthenticated } = useSession();
   // Session expired or was rejected while the app was closed: send the user to sign in again.
   if (authReady && !isAuthenticated) return <Redirect href="/login" />;
@@ -18,7 +21,8 @@ export default function TabLayout() {
     <Tabs screenOptions={{
       headerShown: false,
       tabBarActiveTintColor: colors.forest,
-      tabBarInactiveTintColor: '#9AA39C',
+      tabBarInactiveTintColor: colors.muted,
+      tabBarHideOnKeyboard: true,
       tabBarLabelStyle: { fontSize: 10, fontWeight: '700', marginBottom: 4 },
       tabBarStyle: { height: 60, marginBottom: 39, paddingTop: 5, paddingBottom: 6, backgroundColor: colors.paper, borderTopColor: colors.line, borderTopWidth: 1, elevation: 10 },
     }}>

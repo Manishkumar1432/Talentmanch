@@ -11,8 +11,8 @@ const learningDataSchema = new mongoose.Schema({
   subject: { type: String, trim: true, maxlength: 100, default: '' },
   topics: { type: [String], default: [] },
   availability: { type: availabilitySchema, default: () => ({}) },
-  minAmount: { type: Number, min: 0, default: null },
-  maxAmount: { type: Number, min: 0, default: null },
+  minAmount: { type: Number, min: 50, max: 5000, default: null },
+  maxAmount: { type: Number, min: 50, max: 5000, default: null },
 }, { timestamps: true, versionKey: false, collection: 'Learning_Data' });
 
 module.exports = mongoose.model('LearningData', learningDataSchema);

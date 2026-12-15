@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowLeft, Camera } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -7,9 +7,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest, mapApiUser, uploadPhoto } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
-import { colors } from '../src/theme';
+import { useAppTheme } from '../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../src/theme';
 
 export default function EditProfileScreen() {
+  useAppTheme();
   const { user, setUser, isAuthenticated } = useSession();
   const [fields, setFields] = useState({ name: user.name || '', phone: user.phone || '', email: user.email || '', qualification: user.qualification || '', resumeLink: user.resumeUrl || '' });
   const [photo, setPhoto] = useState(user.photo);
@@ -61,7 +63,8 @@ export default function EditProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <View style={styles.header}><Pressable style={styles.back} onPress={closeScreen}><ArrowLeft size={19} color={colors.ink} /></Pressable><Text style={styles.title}>Edit profile</Text></View>
         <Pressable style={styles.photoButton} onPress={pickPhoto} accessibilityLabel="Change profile photo">
           {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : <View style={styles.emptyPhoto}><Camera size={24} color={colors.forest} /></View>}
@@ -76,8 +79,9 @@ export default function EditProfileScreen() {
         <PrimaryButton title="Save changes" onPress={save} />
         <Pressable style={styles.changePassword} onPress={() => Alert.alert('Change password', 'A secure password change flow will be available after your account is connected.')}><Text style={styles.changeText}>Change password</Text></Pressable>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, content: { padding: 22, paddingBottom: 30 }, header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 25, fontWeight: '700' }, photoButton: { alignSelf: 'center', marginBottom: 26, position: 'relative' }, photo: { width: 88, height: 88, borderRadius: 44 }, emptyPhoto: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }, photoEdit: { position: 'absolute', bottom: 0, right: 0, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.canvas }, error: { color: '#B4533E', fontSize: 11, marginBottom: 12 }, changePassword: { alignItems: 'center', padding: 16 }, changeText: { color: colors.forest, fontSize: 12, fontWeight: '800' } });
+const styles = createThemedStyles(() => StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, content: { padding: 22, paddingBottom: 50 }, header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 }, back: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderRadius: 12, borderWidth: 1, borderColor: colors.line }, title: { color: colors.ink, fontFamily: 'Georgia', fontSize: 25, fontWeight: '700' }, photoButton: { alignSelf: 'center', marginBottom: 26, position: 'relative' }, photo: { width: 88, height: 88, borderRadius: 44 }, emptyPhoto: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }, photoEdit: { position: 'absolute', bottom: 0, right: 0, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.canvas }, error: { color: colors.error, fontSize: 11, marginBottom: 12 }, changePassword: { alignItems: 'center', padding: 16 }, changeText: { color: colors.forest, fontSize: 12, fontWeight: '800' } }));

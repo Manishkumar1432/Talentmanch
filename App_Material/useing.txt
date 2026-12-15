@@ -1,0 +1,393 @@
+TALENTMANCH
+USER GUIDE: FEATURES, HOW TO USE THEM, AND HOW THE APP WORKS
+===========================================================
+
+This guide explains the current Talentmanch app as it is implemented.
+The app connects students who want to learn with teachers who can teach.
+It is an Expo / React Native app with an Express API and MongoDB database.
+
+
+1. QUICK START
+--------------
+
+1. Open Talentmanch.
+2. Create an account as either a Student or a Teacher, or sign in to an
+   existing account.
+3. Add a learning/teaching plan so that profile matching has useful details.
+4. Browse the other role:
+   - Student accounts browse teachers.
+   - Teacher accounts browse students/learners.
+5. Send a connection request.
+6. When the recipient accepts, open that request and start a private chat.
+
+The frontend includes sample profiles for demo/fallback states. These are not
+real accounts. Sending real requests and using chat requires a signed-in
+account and a reachable backend.
+
+
+2. SIGN UP, SIGN IN, AND PASSWORD RECOVERY
+------------------------------------------
+
+Create an account:
+- Choose Student or Teacher. This role controls which people are recommended
+  and which discovery tab is shown.
+- Enter full name, mobile number, email, qualification, and a password.
+- A resume link is optional.
+- Password must be at least 8 characters; confirmation must match.
+- Mobile number and email are checked before submission.
+- After successful signup, the app signs in and opens the Home screen.
+- The account role cannot be changed through the current app after signup.
+
+Sign in:
+- Use the email address or mobile number registered to the account.
+- Enter the password and tap Sign in.
+- Use Forgot password? if the password is not remembered.
+
+Forgot password:
+1. Enter the account email and request a reset code.
+2. Enter the 6-digit code received by email.
+3. Enter and confirm a new password of at least 8 characters.
+4. Return to Sign in and log in with the new password.
+
+Reset codes expire after 10 minutes and allow up to 5 verification attempts.
+Password-reset email delivery requires the backend SMTP settings to be
+configured. If no email arrives, check the address and try again later; in a
+production environment, the mail service must be available.
+
+How sign-in works:
+- The backend verifies credentials and returns a signed JWT session.
+- Passwords are hashed on the server; the app does not store the account
+  password as plain text.
+- The session token is stored in protected device storage on mobile and browser
+  storage on web. API requests send it as a Bearer token.
+- Sessions expire after 7 days; if the API rejects a saved session, sign in
+  again.
+- Sign out clears the saved token and cached profile.
+
+
+3. HOME SCREEN
+--------------
+
+The Home screen is the starting dashboard. It includes:
+
+- Welcome greeting and today's date.
+- Learning/teaching focus card:
+  Shows subject, topic count, availability, price, and a completion percentage.
+  The percentage is based on four profile items: subject, topics, availability,
+  and budget/fee.
+- Find a teacher / Find a student shortcut:
+  Opens the discovery page for the opposite role.
+- My requests shortcut:
+  Opens the request inbox. Its number is the count of pending incoming requests
+  for the signed-in user; requests sent by the user are not included.
+- People you may like / Learners near you:
+  Shows recommended profiles and subject chips based on profiles returned by
+  the backend.
+- Complete my plan / Update my plan:
+  Opens the learning/teaching profile form.
+
+Recommendations are ranked using profile information such as subject, topic
+similarity, and overlapping price ranges where available. If no subject or
+topic match exists, the Home list can show other available profiles instead.
+
+The bell shortcut opens Requests. It is not a push-notification inbox.
+
+
+4. BOTTOM NAVIGATION
+--------------------
+
+The bottom tabs are Home, Student, Teacher, Requests, and Profile.
+
+- A Student account sees Teacher discovery and does not see the Student tab.
+- A Teacher account sees Student/Learner discovery and does not see the Teacher
+  tab.
+- Requests and Profile are available to both roles.
+- The bottom navigation hides while the keyboard is open.
+
+
+5. SIDE DRAWER AND SETTINGS
+---------------------------
+
+Open the side drawer from Home by:
+- Tapping the menu button immediately left of the Welcome greeting; or
+- Swiping right anywhere on the Home screen.
+
+Close the drawer by:
+- Swiping left anywhere inside the drawer;
+- Tapping the close (X) button; or
+- Tapping outside the drawer.
+
+Drawer sections:
+- View profile: opens the Profile tab.
+- Edit profile: change personal details and profile photo.
+- Learning plan: edit subject, topics, days, time, and price.
+- My requests: open the request inbox.
+- Find people: opens the opposite-role discovery page.
+- Settings:
+  - Light mode / Dark mode switches the app's color theme.
+  - Change password opens the current-password/new-password form.
+  - Privacy policy opens the policy website.
+- Sign out clears the session and returns to sign in.
+
+Light/dark appearance is saved on the device and restored on the next launch.
+The setting changes the app's shared colors, screen backgrounds, cards, text,
+and navigation colors.
+
+
+6. PROFILE AND PROFILE EDITING
+------------------------------
+
+Profile tab:
+- Shows the signed-in user's name, role, qualification, mobile number, email,
+  subject, availability, budget/fee, and resume information.
+- Edit buttons open Edit profile or the Learning/Teaching plan.
+- Sign out is available at the bottom of the profile page.
+
+Edit profile:
+- Change name, mobile number, email, qualification, and resume link.
+- Choose a profile photo from the device. Supported photo types are JPG, PNG,
+  and WebP; the server limit is 2 MB.
+- Tap Save changes. A signed-in profile is saved through the backend.
+
+The Profile page is the user's own account view. Other people do not receive
+the user's phone number or email through the connected-profile endpoint.
+
+
+7. LEARNING / TEACHING PLAN
+---------------------------
+
+Open this form from Home's focus card, the drawer, or Profile's learning
+profile button.
+
+Complete these fields:
+1. Subject: the main subject to learn or teach.
+2. Topics: type a topic and press Add; remove a topic with its X button.
+   At least one topic is required to save.
+3. Available days: select one or more days of the week.
+4. Available from / Available to: use the time picker to select hour, minute,
+   and AM/PM. Minute choices are 00, 15, 30, and 45.
+5. Minimum Price and Maximum Price:
+   - Minimum cannot be below INR 50.
+   - Maximum cannot be above INR 5000.
+   - Maximum must be greater than or equal to Minimum.
+
+Tap Save and explore. The plan is stored with the account and used by profile
+cards and recommendation ranking. Prices describe a profile's stated hourly
+budget/fee; the app does not collect payments.
+
+An unauthenticated demo user can fill the form locally, but the data is not
+saved to a real account. Sign in to persist it on the backend.
+
+
+8. FIND STUDENTS OR TEACHERS
+----------------------------
+
+Use the role-appropriate Student or Teacher tab, or choose Find people in the
+drawer.
+
+- Search by a person's name, subject, or topic.
+- Profile cards show available public learning details such as qualification,
+  subject, topics, and a stated budget/fee.
+- Student users use the Teacher list to find someone to learn from.
+- Teacher users use the Student/Learner list to find potential learners.
+- A demo session displays sample profiles. A real signed-in session loads
+  profiles from the backend.
+- Search results come from profiles available in the database; a profile with
+  no learning plan may have fewer details.
+
+To connect:
+1. Tap Connect on a profile.
+2. The app sends a connection request with a short default greeting.
+3. The other person can review it in Requests.
+4. The backend prevents duplicate requests in the same direction.
+
+The current filter/sliders icon is only a visual control; advanced filter
+options are not implemented yet.
+
+
+9. REQUESTS AND CONNECTIONS
+---------------------------
+
+Open Requests from the bottom navigation, Home shortcut, or drawer.
+
+The page shows:
+- Summary totals for incoming requests to review, accepted connections, and all
+  requests.
+- All, Pending, and Connected filters.
+- Request status and date.
+- Requests sent by you are marked as outgoing and show an awaiting-reply
+  indicator while pending.
+- Incoming pending requests have Accept and Decline controls.
+
+Request card behavior:
+- Tap anywhere on a card to expand or collapse it.
+- If the request is accepted, the expanded card shows Chat and View profile and
+  learning details.
+- Tap View profile and learning details to expand/collapse the additional
+  connected person's profile information.
+- Chat and profile buttons do not collapse the outer card.
+
+Only the recipient can accept or decline a pending request. A request changes
+to Accepted or Declined in the database. The chat option is available only for
+an accepted connection.
+
+
+10. PRIVATE CHAT
+----------------
+
+How to start:
+1. Open an accepted request.
+2. Tap Chat with [person's name].
+3. Type a message and tap Send.
+
+How chat works:
+- Conversations are allowed only between accounts with an accepted connection.
+- Messages are text-only and limited to 2,000 characters.
+- Messages are saved in MongoDB. The chat loads up to the latest 200 messages
+  for the conversation.
+- Socket.IO provides real-time delivery while the socket connection is active.
+  The client authenticates the socket using the signed-in session token.
+- If Socket.IO is unavailable but the API is reachable, the app uses REST
+  endpoints to load and send messages. The recipient can receive them when
+  they next load the conversation.
+- If both the socket and API/network are unreachable, sending cannot complete;
+  check the network and retry.
+- The chat connection label indicates whether the socket is connected.
+
+Phone number and email are not shown in another user's connected profile
+details. Keep personal contact information private when using chat.
+
+
+11. CHANGE PASSWORD AND ACCOUNT SECURITY
+----------------------------------------
+
+Change a signed-in password from Drawer > Settings > Change password.
+
+1. Enter the current password.
+2. Enter a new password with at least 8 characters.
+3. Confirm the new password and save.
+
+The backend verifies the current password before saving the new one. If the
+current password is wrong, the app shows an error and does not change it.
+
+
+12. WHAT IS STORED, AND WHERE
+----------------------------
+
+- Account identity and password hash: MongoDB User records.
+- Subject, topics, availability, and min/max price: MongoDB learning-profile
+  records.
+- Connection requests: MongoDB records with sender, recipient, message, and
+  pending/accepted/declined status.
+- Chat messages: MongoDB records with sender, recipient, text, and timestamps.
+- Sign-in session: protected device storage on mobile; browser storage on web.
+- Light/dark preference: local device/browser storage through AsyncStorage.
+- Profile photo: uploaded to the API; current backend stores image data with
+  the user record.
+
+Authenticated API routes validate the session. Chat history and sending are
+checked against accepted connections on both Socket.IO and REST paths.
+
+
+13. LOCAL DEVELOPMENT SETUP
+---------------------------
+
+Requirements:
+- Node.js and npm.
+- MongoDB reachable by the backend.
+- SMTP settings if password-reset email delivery is to be tested.
+
+Install dependencies from the project root:
+
+  cd Frontend
+  npm install
+  cd ..\Backend
+  npm install
+
+Configure Backend/.env using Backend/.env.example. Set MongoDB connection,
+JWT secret, frontend origin, and optional SMTP settings as appropriate. Do not
+commit or share secret values.
+
+Start the backend in one terminal:
+
+  cd Backend
+  npm run dev
+
+Start Expo in another terminal:
+
+  cd Frontend
+  npm start
+
+Set EXPO_PUBLIC_API_URL in Frontend/.env for the device running the app:
+- Android Emulator commonly reaches the development computer through
+  http://10.0.2.2:5000/api
+- A physical phone needs the computer's LAN IP, for example
+  http://192.168.x.x:5000/api. The phone and computer must share the network.
+- The URL must point to the backend API and end in /api.
+
+The backend health check is GET /api/health. Socket.IO runs on the same backend
+server origin (the client removes the trailing /api from the API URL).
+
+
+14. TROUBLESHOOTING
+-------------------
+
+Cannot sign in / session expired:
+- Check the email/mobile and password.
+- The session token expires; sign in again if the API reports an invalid
+  session.
+- Confirm the API URL is reachable from the phone/emulator.
+
+Cannot send a connection request:
+- Real requests require a signed-in account and a profile from the backend.
+- A demo profile is for browsing and cannot create real connections.
+- Confirm the other profile is the opposite role and that a request was not
+  already sent.
+
+No people appear:
+- Check the selected Student/Teacher page, search text, network, and backend.
+- Add a subject and topics to make profiles more complete and easier to match.
+
+Cannot change a password:
+- Enter the current password exactly.
+- Use a new password of at least 8 characters and confirm it.
+
+Password reset email not received:
+- Check the email spelling and spam folder.
+- The backend must have working SMTP configuration for production email.
+- Request a fresh code if the previous code expired.
+
+Chat says it is connecting / real-time messages are delayed:
+- Check that the backend is online and the device can reach it.
+- Check the API URL and permitted frontend origin/CORS configuration.
+- REST fallback can send/load messages while Socket.IO is disconnected, as long
+  as the API is reachable.
+
+
+15. CURRENT LIMITS (NOT AVAILABLE YET)
+--------------------------------------
+
+- The Home bell opens Requests; it is not a push notification system.
+- No payment collection, lesson booking/calendar appointments, video/voice
+  calls, or push notifications are implemented.
+- Chat currently supports text only; no image, audio, or file attachments.
+- The people-list advanced filter control is not wired up.
+- There is no in-app account-deletion workflow on the Profile page.
+- Prices are profile information only; no money is charged or transferred.
+
+
+16. MAIN SOURCE AREAS
+---------------------
+
+Frontend/app/(tabs)/              Bottom tabs and Home/Student/Teacher/Profile
+Frontend/app/requests.jsx         Request inbox and accept/decline workflow
+Frontend/app/chat.jsx             Chat interface and Socket.IO/REST client
+Frontend/app/requirement.jsx      Learning/teaching plan form
+Frontend/src/components/AppDrawer.jsx  Drawer, settings, and appearance selector
+Frontend/src/context/ThemeContext.jsx  Persistent light/dark mode
+Frontend/src/context/SessionContext.jsx Sign-in session and user profile state
+Frontend/src/api.js               API requests, token storage, data mapping
+Backend/src/routes/auth.js        Signup, login, reset-password routes
+Backend/src/routes/users.js       Profiles, people, requests, REST chat routes
+Backend/server.js                 HTTP server, Socket.IO auth and events
+Backend/src/models/               User, learning data, request, and message data

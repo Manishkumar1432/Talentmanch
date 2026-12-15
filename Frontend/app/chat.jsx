@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { io } from 'socket.io-client';
 import { apiRequest, getApiBaseUrl, readToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
-import { colors } from '../src/theme';
+import { useAppTheme } from '../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../src/theme';
 
 export default function ChatScreen() {
+  useAppTheme();
   const { personId, personName } = useLocalSearchParams();
   const { user } = useSession();
   const [messages, setMessages] = useState([]);
@@ -127,7 +129,7 @@ export default function ChatScreen() {
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </ScrollView>
         <View style={styles.composer}>
-          <TextInput value={text} onChangeText={setText} placeholder="Type a message" placeholderTextColor="#9AA39C" style={styles.input} multiline maxLength={2000} />
+          <TextInput value={text} onChangeText={setText} placeholder="Type a message" placeholderTextColor={colors.muted} style={styles.input} multiline maxLength={2000} />
           <Pressable style={[styles.send, !text.trim() && styles.sendDisabled]} onPress={sendMessage} disabled={!text.trim()} accessibilityLabel="Send message"><Send size={18} color={colors.paper} /></Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -135,16 +137,16 @@ export default function ChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 },
   header: { height: 68, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: colors.paper, borderBottomWidth: 1, borderBottomColor: colors.line },
   back: { width: 39, height: 39, borderRadius: 12, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
   heading: { flex: 1 }, title: { color: colors.ink, fontSize: 16, fontWeight: '800' }, status: { color: colors.forest, fontSize: 10, marginTop: 2 }, connecting: { color: colors.muted },
   messages: { flex: 1 }, messagesContent: { padding: 16, paddingBottom: 24 },
   bubble: { maxWidth: '82%', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, marginBottom: 8 }, mine: { alignSelf: 'flex-end', backgroundColor: colors.forest, borderBottomRightRadius: 4 }, theirs: { alignSelf: 'flex-start', backgroundColor: colors.paper, borderBottomLeftRadius: 4 },
-  messageText: { color: colors.ink, fontSize: 13, lineHeight: 18 }, mineText: { color: colors.paper }, time: { color: colors.muted, fontSize: 8, marginTop: 4, textAlign: 'right' }, mineTime: { color: '#D7E6DD' },
-  info: { color: colors.muted, textAlign: 'center', marginTop: 35, fontSize: 12 }, error: { color: '#B4533E', textAlign: 'center', marginTop: 10, fontSize: 11 },
+  messageText: { color: colors.ink, fontSize: 13, lineHeight: 18 }, mineText: { color: colors.paper }, time: { color: colors.muted, fontSize: 8, marginTop: 4, textAlign: 'right' }, mineTime: { color: colors.onPrimaryMuted },
+  info: { color: colors.muted, textAlign: 'center', marginTop: 35, fontSize: 12 }, error: { color: colors.error, textAlign: 'center', marginTop: 10, fontSize: 11 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 10, backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line },
   input: { flex: 1, minHeight: 44, maxHeight: 110, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas, paddingHorizontal: 12, paddingVertical: 10, color: colors.ink, fontSize: 13 },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' }, sendDisabled: { opacity: 0.45 },
-});
+}));

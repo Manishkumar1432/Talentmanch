@@ -3,7 +3,7 @@ export const teachers = [
     id: 't1', name: 'Ananya Sharma', initials: 'AS', subject: 'Java & Spring Boot',
     topics: ['OOP', 'Collections', 'Spring Boot'], qualification: 'M.Tech, Computer Science',
     rating: '4.9', reviews: 42, rate: '₹500 / hr', availability: 'Today, 6:00 PM',
-    color: '#DDEFE3', photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&h=240&fit=crop&crop=faces',
+    color: '#EAF3FF', photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&h=240&fit=crop&crop=faces',
   },
   {
     id: 't2', name: 'Rohan Mehta', initials: 'RM', subject: 'Python & Data Science',
@@ -23,7 +23,7 @@ export const students = [
   {
     id: 's1', name: 'Aarav Kapoor', initials: 'AK', subject: 'Java & Spring Boot',
     topics: ['OOP', 'Collections', 'REST APIs'], qualification: 'BCA, 2nd year',
-    budget: '₹400–600 / hr', availability: 'Weekdays, after 6 PM', color: '#DDEFE3',
+    budget: '₹400–600 / hr', availability: 'Weekdays, after 6 PM', color: '#EAF3FF',
     photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&crop=faces',
   },
   {

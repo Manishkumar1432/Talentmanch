@@ -1,38 +1,107 @@
-import { useState } from 'react';
-import { Image, ScrollView, StatusBar, StyleSheet, Text, Pressable, View } from 'react-native';
-import { router } from 'expo-router';
-import { Bell, BookOpenCheck, CalendarClock, ChevronRight, ClipboardList, Search, Sparkles, Target } from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Image, PanResponder, ScrollView, StatusBar, StyleSheet, Text, Pressable, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { Bell, BookOpenCheck, CalendarClock, ChevronRight, ClipboardList, Menu, Search, Sparkles, Target } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Entrance, PersonCard, SectionTitle } from '../../src/components/ui';
 import { useSession } from '../../src/context/SessionContext';
-import { subjects } from '../../src/data/people';
 import { usePeople } from '../../src/hooks/usePeople';
-import { colors } from '../../src/theme';
+import { apiRequest } from '../../src/api';
+import { useAppTheme } from '../../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../../src/theme';
+import AppDrawer from '../../src/components/AppDrawer';
 
 export default function HomeScreen() {
-  const { user } = useSession();
-  const [selectedSubject, setSelectedSubject] = useState('All subjects');
+  useAppTheme();
+  const { user, isAuthenticated } = useSession();
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [incomingRequestCount, setIncomingRequestCount] = useState(0);
+  const [requestCountError, setRequestCountError] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState(user?.subject?.trim() || 'All subjects');
   const firstName = typeof user?.name === 'string' ? user.name.trim().split(/\s+/)[0] : '';
   const isStudent = user.role === 'student';
   const { people: matches, loading } = usePeople(isStudent ? 'teacher' : 'student');
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
-  const shownMatches = selectedSubject === 'All subjects' ? matches : matches.filter((person) => person.subject?.toLowerCase().includes(selectedSubject.toLowerCase().replace('maths', 'mathematics').replace('web dev', 'web')));
+  const preferredSubject = user?.subject?.trim().toLowerCase() || '';
+  const preferredTopics = (user?.topics || []).map((topic) => topic.toLowerCase()).filter(Boolean);
+  const preferredMatches = matches.filter((person) => {
+    if (!preferredSubject && preferredTopics.length === 0) return true;
+    const personSubject = person.subject?.trim().toLowerCase() || '';
+    const personTopics = (person.topics || []).map((topic) => String(topic).toLowerCase());
+    const subjectMatch = preferredSubject && (
+      personSubject === preferredSubject
+      || personSubject.includes(preferredSubject)
+      || preferredSubject.includes(personSubject)
+    );
+    const topicMatch = preferredTopics.some((topic) =>
+      personTopics.some((personTopic) => personTopic.includes(topic) || topic.includes(personTopic))
+    );
+    return subjectMatch || topicMatch;
+  });
+  const relevantMatches = preferredMatches.length > 0 ? preferredMatches : matches;
+  const databaseSubjects = [...new Set(relevantMatches
+    .map((person) => person.subject?.trim())
+    .filter(Boolean))];
+  const availableSubjects = ['All subjects', ...databaseSubjects];
+  const effectiveSubject = availableSubjects.includes(selectedSubject) ? selectedSubject : 'All subjects';
+  const shownMatches = effectiveSubject === 'All subjects'
+    ? relevantMatches
+    : relevantMatches.filter((person) => person.subject?.trim().toLowerCase() === effectiveSubject.toLowerCase());
   const focusSteps = [user.subject, user.topics?.length, user.availability, user.budget || user.rate].filter(Boolean).length;
   const focusProgress = Math.round((focusSteps / 4) * 100);
   const priceLabel = isStudent ? user.budget : user.rate || user.budget;
+  const edgeSwipeResponder = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => (
+      !drawerVisible && dx > 35 && Math.abs(dx) > Math.abs(dy) * 1.2
+    ),
+    onPanResponderRelease: (_, { dx }) => {
+      if (dx > 70) setDrawerVisible(true);
+    },
+  }), [drawerVisible]);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    if (!isAuthenticated) {
+      setIncomingRequestCount(0);
+      setRequestCountError(false);
+      return () => { active = false; };
+    }
+
+    apiRequest('/requests')
+      .then(({ requests }) => {
+        if (!active) return;
+        const userId = String(user.id || user._id || '');
+        const count = requests.filter((request) => {
+          const senderId = String(request.from?.id || request.from?._id || '');
+          return request.status === 'pending' && senderId !== userId;
+        }).length;
+        setIncomingRequestCount(count);
+        setRequestCountError(false);
+      })
+      .catch((error) => {
+        console.error('Unable to load incoming request count.', error);
+        if (active) setRequestCountError(true);
+      });
+
+    return () => { active = false; };
+  }, [isAuthenticated, user.id, user._id]));
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top']} {...edgeSwipeResponder.panHandlers}>
       <StatusBar barStyle="dark-content" />
+      <AppDrawer visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Entrance style={styles.topBar}>
-          <View>
-            <View style={styles.brandRow}>
-              <Image source={require('../../assets/talentmanch-logo.png')} style={styles.brandLogo} resizeMode="contain" />
-              <Text style={styles.brandName}>Talentmanch</Text>
+        <View>
+          <View style={styles.brandRow}>
+            <Image source={require('../../assets/talentmanch-logo.png')} style={styles.brandLogo} resizeMode="contain" />
+            <Text style={styles.brandName}>Talentmanch</Text>
+          </View>
+          <Text style={styles.eyebrow}>{today}</Text>
+          <View style={styles.greetingRow}>
+            <Pressable style={styles.iconButton} onPress={() => setDrawerVisible(true)} accessibilityLabel="Open menu"><Menu size={19} color={colors.ink} /></Pressable>
+            <Text style={styles.greeting}>Welcome{firstName ? `, ${firstName}` : ''} <Text style={styles.wave}>✦</Text></Text>
             </View>
-            <Text style={styles.eyebrow}>{today}</Text>
-            <Text style={styles.greeting}>Namaste{firstName ? `, ${firstName}` : ''} <Text style={styles.wave}>✦</Text></Text>
           </View>
           <View style={styles.headerActions}>
             <Pressable style={styles.iconButton} onPress={() => router.push('/requests')} accessibilityLabel="Requests"><Bell size={19} color={colors.ink} /></Pressable>
@@ -85,9 +154,14 @@ export default function HomeScreen() {
               <Text style={styles.quickActionBody}>{matches.length ? `${matches.length} profiles to explore` : 'Explore your community'}</Text>
             </Pressable>
             <Pressable style={[styles.quickAction, styles.requestsAction]} onPress={() => router.push('/requests')}>
-              <View style={[styles.quickIcon, styles.requestIcon]}><Bell size={17} color="#A64F39" /></View>
+              <View style={[styles.quickIcon, styles.requestIcon]}><Bell size={17} color={colors.coral} /></View>
               <Text style={styles.quickActionTitle}>My requests</Text>
-              <Text style={styles.quickActionBody}>Check your connections</Text>
+              <Text style={styles.quickActionBody}>
+                {requestCountError ? 'Could not load requests' : `${incomingRequestCount} new ${incomingRequestCount === 1 ? 'request' : 'requests'}`}
+              </Text>
+              <View style={styles.requestCountBadge}>
+                <Text style={styles.requestCountText}>{requestCountError ? '!' : incomingRequestCount}</Text>
+              </View>
             </Pressable>
           </View>
         </Entrance>
@@ -103,8 +177,8 @@ export default function HomeScreen() {
         <Entrance delay={180} style={styles.section}>
           <SectionTitle title={isStudent ? 'People you may like' : 'Learners near you'} action="See all" onPress={() => router.push(isStudent ? '/(tabs)/teachers' : '/(tabs)/students')} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-            {subjects.map((subject) => {
-              const active = selectedSubject === subject;
+            {availableSubjects.map((subject) => {
+              const active = effectiveSubject === subject;
               return <Pressable key={subject} onPress={() => setSelectedSubject(subject)} style={[styles.filter, active && styles.activeFilter]}><Text style={[styles.filterText, active && styles.activeFilterText]}>{subject}</Text></Pressable>;
             })}
           </ScrollView>
@@ -123,22 +197,23 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas }, content: { paddingHorizontal: 20, paddingBottom: 110 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 9, paddingBottom: 20 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingTop: 9, paddingBottom: 20 },
+  greetingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 5 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }, brandLogo: { width: 26, height: 26, borderRadius: 6 }, brandName: { color: colors.forest, fontSize: 13, fontWeight: '900' },
   eyebrow: { color: colors.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
-  greeting: { color: colors.ink, fontFamily: 'Georgia', fontSize: 25, fontWeight: '700', marginTop: 5 }, wave: { color: '#ED9A54', fontFamily: 'System', fontSize: 20 },
+  greeting: { color: colors.ink, fontFamily: 'Georgia', fontSize: 25, fontWeight: '700' }, wave: { color: colors.amber, fontFamily: 'System', fontSize: 20 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 }, iconButton: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
-  hero: { minHeight: 235, backgroundColor: colors.forest, borderRadius: 22, overflow: 'hidden', flexDirection: 'row', padding: 20, position: 'relative' }, heroCopy: { flex: 1, zIndex: 2 },
+  hero: { minHeight: 215, backgroundColor: colors.forest, borderRadius: 22, overflow: 'hidden', flexDirection: 'row', padding: 18, position: 'relative' }, heroCopy: { flex: 1, zIndex: 2 },
   livePill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.13)', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7 }, liveText: { color: colors.lime, fontSize: 8, fontWeight: '900', letterSpacing: 0.7 },
-  heroTitle: { color: colors.paper, fontFamily: 'Georgia', fontSize: 26, lineHeight: 30, fontWeight: '700', marginTop: 14 }, heroBody: { color: '#D4E2D8', fontSize: 11, lineHeight: 16, marginTop: 6, maxWidth: 190 },
+  heroTitle: { color: colors.paper, fontFamily: 'Georgia', fontSize: 26, lineHeight: 30, fontWeight: '700', marginTop: 14 }, heroBody: { color: colors.onPrimaryMuted, fontSize: 11, lineHeight: 16, marginTop: 6, maxWidth: 190 },
   heroButton: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.lime, borderRadius: 10, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 10, marginTop: 14 }, heroButtonText: { color: colors.forestDeep, fontWeight: '800', fontSize: 11 },
-  heroArtwork: { width: 115, alignItems: 'center', justifyContent: 'center', marginRight: -8 }, sunShape: { width: 105, height: 105, borderRadius: 53, backgroundColor: '#B8D778', position: 'absolute', top: 19, right: -12 },
-  bookShape: { width: 77, height: 77, borderRadius: 20, backgroundColor: '#F5F1D9', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }], elevation: 5 }, artNote: { backgroundColor: colors.coral, paddingHorizontal: 8, paddingVertical: 6, transform: [{ rotate: '7deg' }], position: 'absolute', bottom: 26, left: -5, borderRadius: 4 }, artNoteText: { color: colors.forestDeep, fontSize: 8, lineHeight: 9, fontWeight: '900' }, artSpark: { position: 'absolute', top: 10, left: 7 },
-  focusCard: { backgroundColor: colors.paper, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 15, marginTop: 14 }, focusHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 }, focusIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }, focusHeading: { flex: 1, gap: 3 }, focusEyebrow: { color: colors.muted, fontSize: 8, letterSpacing: 1, fontWeight: '900' }, focusTitle: { color: colors.ink, fontSize: 15, fontWeight: '800' }, progressValue: { color: colors.forest, fontSize: 13, fontWeight: '900' }, progressTrack: { height: 5, backgroundColor: '#E9EEE8', borderRadius: 3, marginTop: 13, overflow: 'hidden' }, progressFill: { height: 5, backgroundColor: colors.forest, borderRadius: 3 }, focusDetails: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 12 }, focusDetail: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' }, focusDetailText: { color: colors.muted, fontSize: 10, fontWeight: '700', flexShrink: 1 }, priceTag: { color: colors.forest, fontSize: 10, fontWeight: '800', backgroundColor: '#E8F1E7', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7 }, editPlan: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 13, paddingTop: 11, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, editPlanText: { color: colors.forest, fontSize: 11, fontWeight: '800' },
-  quickSection: { marginTop: 23 }, quickTitle: { color: colors.ink, fontFamily: 'Georgia', fontSize: 19, fontWeight: '700', marginBottom: 12 }, quickRow: { flexDirection: 'row', gap: 10 }, quickAction: { flex: 1, minHeight: 112, backgroundColor: '#E8F1E7', borderRadius: 15, padding: 13, justifyContent: 'space-between' }, requestsAction: { backgroundColor: '#F7E9DC' }, quickIcon: { width: 31, height: 31, borderRadius: 9, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }, requestIcon: { backgroundColor: '#FFF8F1' }, quickActionTitle: { color: colors.ink, fontSize: 12, fontWeight: '800', marginTop: 10 }, quickActionBody: { color: colors.muted, fontSize: 9, marginTop: 3 },
-  matchStrip: { flexDirection: 'row', alignItems: 'center', marginTop: 14, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 15, backgroundColor: '#E8F1E7' }, matchTextWrap: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 }, matchNumber: { fontFamily: 'Georgia', fontSize: 26, fontWeight: '700', color: colors.forest }, matchCaption: { fontSize: 10, lineHeight: 14, color: colors.ink, fontWeight: '700' }, avatarStack: { flexDirection: 'row', alignItems: 'center', marginRight: 10 }, matchArrow: { height: 30, width: 30, backgroundColor: colors.paper, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  heroArtwork: { width: 115, alignItems: 'center', justifyContent: 'center', marginRight: -8 }, sunShape: { width: 105, height: 105, borderRadius: 53, backgroundColor: colors.amber, position: 'absolute', top: 19, right: -12 },
+  bookShape: { width: 77, height: 77, borderRadius: 20, backgroundColor: colors.accentSurfaceLight, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }], elevation: 5 }, artNote: { backgroundColor: colors.coral, paddingHorizontal: 8, paddingVertical: 6, transform: [{ rotate: '7deg' }], position: 'absolute', bottom: 26, left: -5, borderRadius: 4 }, artNoteText: { color: colors.forestDeep, fontSize: 8, lineHeight: 9, fontWeight: '900' }, artSpark: { position: 'absolute', top: 10, left: 7 },
+  focusCard: { backgroundColor: colors.paper, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 15, marginTop: 14 }, focusHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 }, focusIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }, focusHeading: { flex: 1, gap: 3 }, focusEyebrow: { color: colors.muted, fontSize: 8, letterSpacing: 1, fontWeight: '900' }, focusTitle: { color: colors.ink, fontSize: 15, fontWeight: '800' }, progressValue: { color: colors.forest, fontSize: 13, fontWeight: '900' }, progressTrack: { height: 5, backgroundColor: colors.line, borderRadius: 3, marginTop: 13, overflow: 'hidden' }, progressFill: { height: 5, backgroundColor: colors.forest, borderRadius: 3 }, focusDetails: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 12 }, focusDetail: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' }, focusDetailText: { color: colors.muted, fontSize: 10, fontWeight: '700', flexShrink: 1 }, priceTag: { color: colors.forest, fontSize: 10, fontWeight: '800', backgroundColor: colors.mint, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7 }, editPlan: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 13, paddingTop: 11, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, editPlanText: { color: colors.forest, fontSize: 11, fontWeight: '800' },
+  quickSection: { marginTop: 23 }, quickTitle: { color: colors.ink, fontFamily: 'Georgia', fontSize: 19, fontWeight: '700', marginBottom: 12 }, quickRow: { flexDirection: 'row', gap: 10 }, quickAction: { flex: 1, minHeight: 112, backgroundColor: colors.mint, borderRadius: 15, padding: 13, justifyContent: 'space-between' }, requestsAction: { backgroundColor: colors.accentSurface }, quickIcon: { width: 31, height: 31, borderRadius: 9, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }, requestIcon: { backgroundColor: colors.accentSurfaceLight }, quickActionTitle: { color: colors.ink, fontSize: 12, fontWeight: '800', marginTop: 10 }, quickActionBody: { color: colors.muted, fontSize: 9, marginTop: 3 }, requestCountBadge: { position: 'absolute', top: 12, right: 12, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' }, requestCountText: { color: colors.paper, fontSize: 10, fontWeight: '900' },
+  matchStrip: { flexDirection: 'row', alignItems: 'center', marginTop: 14, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 15, backgroundColor: colors.mint }, matchTextWrap: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 }, matchNumber: { fontFamily: 'Georgia', fontSize: 26, fontWeight: '700', color: colors.forest }, matchCaption: { fontSize: 10, lineHeight: 14, color: colors.ink, fontWeight: '700' }, avatarStack: { flexDirection: 'row', alignItems: 'center', marginRight: 10 }, matchArrow: { height: 30, width: 30, backgroundColor: colors.paper, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   section: { marginTop: 26 }, filters: { gap: 8, paddingBottom: 14 }, filter: { borderColor: colors.line, borderWidth: 1, backgroundColor: colors.paper, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 9 }, activeFilter: { backgroundColor: colors.forest, borderColor: colors.forest }, filterText: { color: colors.muted, fontSize: 11, fontWeight: '700' }, activeFilterText: { color: colors.paper },
-  tipRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3EAD7', padding: 14, borderRadius: 15, marginTop: 8, gap: 11 }, tipIcon: { width: 35, height: 35, borderRadius: 11, backgroundColor: '#FFF9EB', justifyContent: 'center', alignItems: 'center' }, tipCopy: { flex: 1, gap: 3 }, tipTitle: { color: colors.ink, fontSize: 12, fontWeight: '800' }, tipBody: { color: colors.muted, fontSize: 10 }, emptyMatches: { color: colors.muted, padding: 15, fontSize: 13 },
-});
+  tipRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.warmSurface, padding: 14, borderRadius: 15, marginTop: 8, gap: 11 }, tipIcon: { width: 35, height: 35, borderRadius: 11, backgroundColor: colors.warmSurfaceLight, justifyContent: 'center', alignItems: 'center' }, tipCopy: { flex: 1, gap: 3 }, tipTitle: { color: colors.ink, fontSize: 12, fontWeight: '800' }, tipBody: { color: colors.muted, fontSize: 10 }, emptyMatches: { color: colors.muted, padding: 15, fontSize: 13 },
+}));

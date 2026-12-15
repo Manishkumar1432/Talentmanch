@@ -3,7 +3,8 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SessionProvider } from '../src/context/SessionContext';
-import { colors } from '../src/theme';
+import { ThemeProvider, useAppTheme } from '../src/context/ThemeContext';
+import { colors, createThemedStyles } from '../src/theme';
 
 export default function RootLayout() {
   const [splashVisible, setSplashVisible] = useState(true);
@@ -14,8 +15,21 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <SessionProvider>
-      <StatusBar style="dark" />
+    <ThemeProvider>
+      <SessionProvider>
+        <RootNavigator splashVisible={splashVisible} />
+      </SessionProvider>
+    </ThemeProvider>
+  );
+}
+
+function RootNavigator({ splashVisible }) {
+  const { mode, ready } = useAppTheme();
+  if (!ready) return <View style={styles.root} />;
+
+  return (
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <View style={styles.root}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: 'fade_from_bottom' }}>
           <Stack.Screen name="(tabs)" />
@@ -34,12 +48,12 @@ export default function RootLayout() {
           </View>
         ) : null}
       </View>
-    </SessionProvider>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => StyleSheet.create({
   root: { flex: 1 },
-  splash: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  splash: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
   splashImage: { width: 250, height: 250 },
-});
+}));
