@@ -19,6 +19,13 @@ const availabilitySchema = z.object({
   from: z.string().max(30),
   to: z.string().max(30),
 });
+const addressSchema = z.object({
+  town: z.string().trim().max(100),
+  district: z.string().trim().max(100),
+  state: z.string().trim().max(100),
+  pincode: z.string().trim().regex(/^[0-9]{6}$/),
+  landmark: z.string().trim().max(160),
+});
 
 router.use(authenticate);
 
@@ -49,22 +56,25 @@ router.patch('/me', async (req, res) => {
     phone: z.string().trim().regex(/^\+?[0-9\s-]{10,15}$/).optional(),
     email: z.string().trim().email().transform((value) => value.toLowerCase()).optional(),
     qualification: z.string().trim().min(2).max(160).optional(),
-    address: z.object({
-      town: z.string().trim().max(100),
-      district: z.string().trim().max(100),
-      state: z.string().trim().max(100),
-      pincode: z.string().trim().regex(/^[0-9]{6}$/),
-      landmark: z.string().trim().max(160),
-    }).optional(),
+    address: addressSchema.optional(),
     photoUrl: z.string().url().or(z.literal('')).optional(),
     resumeUrl: z.string().url().or(z.literal('')).optional(),
   }).strict();
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
   if (parsed.data.phone) parsed.data.phone = parsed.data.phone.replace(/[\s-]/g, '');
-  Object.assign(req.user, parsed.data);
-  await req.user.save();
-  const learningData = await LearningData.findOne({ userId: req.user.id }).lean();
+  const { address, ...profileFields } = parsed.data;
+  if (Object.keys(profileFields).length) {
+    Object.assign(req.user, profileFields);
+    await req.user.save();
+  }
+  const learningData = address
+    ? await LearningData.findOneAndUpdate(
+      { userId: req.user.id },
+      { $set: { address }, $setOnInsert: { userId: req.user.id } },
+      { new: true, runValidators: true, upsert: true, setDefaultsOnInsert: true },
+    ).lean()
+    : await LearningData.findOne({ userId: req.user.id }).lean();
   return res.json({ user: publicUser(req.user, learningData) });
 });
 
