@@ -6,6 +6,13 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, required: true, unique: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   qualification: { type: String, required: true, trim: true, maxlength: 160 },
+  address: {
+    town: { type: String, default: '', trim: true, maxlength: 100 },
+    district: { type: String, default: '', trim: true, maxlength: 100 },
+    state: { type: String, default: '', trim: true, maxlength: 100 },
+    pincode: { type: String, default: '', trim: true, maxlength: 10 },
+    landmark: { type: String, default: '', trim: true, maxlength: 160 },
+  },
   password: { type: String, required: true, minlength: 8, select: false },
   role: { type: String, enum: ['student', 'teacher'], required: true, immutable: true },
   photoUrl: { type: String, default: '' },

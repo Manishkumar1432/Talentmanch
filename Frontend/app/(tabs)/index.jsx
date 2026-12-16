@@ -47,8 +47,9 @@ export default function HomeScreen() {
   const shownMatches = effectiveSubject === 'All subjects'
     ? relevantMatches
     : relevantMatches.filter((person) => person.subject?.trim().toLowerCase() === effectiveSubject.toLowerCase());
-  const focusSteps = [user.subject, user.topics?.length, user.availability, user.budget || user.rate].filter(Boolean).length;
-  const focusProgress = Math.round((focusSteps / 4) * 100);
+  const addressComplete = user.address && user.address.town && user.address.district && user.address.state && user.address.pincode;
+  const focusSteps = [user.subject, user.topics?.length, user.availability, user.budget || user.rate, addressComplete].filter(Boolean).length;
+  const focusProgress = Math.round((focusSteps / 5) * 100);
   const priceLabel = isStudent ? user.budget : user.rate || user.budget;
   const edgeSwipeResponder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => (
@@ -94,7 +95,7 @@ export default function HomeScreen() {
         <Entrance style={styles.topBar}>
         <View>
           <View style={styles.brandRow}>
-            <Image source={require('../../assets/talentmanch-logo.png')} style={styles.brandLogo} resizeMode="contain" />
+            <Image source={require('../../assets/Talentmanch Learning Platform Logo.png')} style={styles.brandLogo} resizeMode="contain" />
             <Text style={styles.brandName}>Talentmanch</Text>
           </View>
           <Text style={styles.eyebrow}>{today}</Text>
@@ -201,7 +202,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas }, content: { paddingHorizontal: 20, paddingBottom: 110 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingTop: 9, paddingBottom: 20 },
   greetingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 5 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }, brandLogo: { width: 26, height: 26, borderRadius: 6 }, brandName: { color: colors.forest, fontSize: 13, fontWeight: '900' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }, brandLogo: { width: 38, height: 38 }, brandName: { color: colors.forest, fontSize: 13, fontWeight: '900' },
   eyebrow: { color: colors.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
   greeting: { color: colors.ink, fontFamily: 'Georgia', fontSize: 25, fontWeight: '700' }, wave: { color: colors.amber, fontFamily: 'System', fontSize: 20 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 }, iconButton: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Animated, Dimensions, Linking, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, Dimensions, Image, Linking, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { BookOpen, ChevronRight, ClipboardList, GraduationCap, LockKeyhole, LogOut, Moon, Pencil, Settings, ShieldCheck, Sun, Users, X } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -97,7 +97,7 @@ export default function AppDrawer({ visible, onClose }) {
         <Animated.View {...closeSwipeResponder.panHandlers} style={[styles.panel, { width: panelWidth, transform: [{ translateX }] }]}>
           <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
             <View style={styles.topRow}>
-              <View style={styles.brandMark}><BookOpen size={18} color={colors.paper} /></View>
+              <Image source={require('../../assets/Talentmanch Learning Platform Logo.png')} style={styles.brandLogo} resizeMode="contain" />
               <Text style={styles.brandName}>Talentmanch</Text>
               <Pressable style={styles.closeButton} onPress={closeDrawer} accessibilityLabel="Close menu">
                 <X size={18} color={colors.ink} />
@@ -185,7 +185,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   panel: { height: '100%', backgroundColor: colors.canvas, borderTopRightRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', shadowColor: colors.ink, shadowOffset: { width: 5, height: 0 }, shadowOpacity: 0.18, shadowRadius: 20, elevation: 18 },
   safe: { flex: 1 },
   topRow: { height: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, gap: 9 },
-  brandMark: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
+  brandLogo: { width: 36, height: 36, resizeMode: 'contain' },
   brandName: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '900' },
   closeButton: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
   content: { paddingHorizontal: 17, paddingTop: 8, paddingBottom: 15 },

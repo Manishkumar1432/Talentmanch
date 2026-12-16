@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, FileText, IndianRupee, LogOut, Pencil, Phone, Mail, GraduationCap } from 'lucide-react-native';
+import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, FileText, IndianRupee, LogOut, MapPin, Pencil, Phone, Mail, GraduationCap } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Entrance } from '../../src/components/ui';
 import { useSession } from '../../src/context/SessionContext';
@@ -10,6 +10,10 @@ import { colors, createThemedStyles } from '../../src/theme';
 export default function ProfileScreen() {
   useAppTheme();
   const { user, logout } = useSession();
+  const address = user.address;
+  const addressValue = address
+    ? [address.town, address.district, address.state, address.pincode, address.landmark].filter(Boolean).join(', ')
+    : '';
   const items = [
     { icon: Phone, label: 'Mobile number', value: user.phone },
     { icon: Mail, label: 'Email address', value: user.email },
@@ -30,6 +34,22 @@ export default function ProfileScreen() {
           </View>
           <Text style={styles.sectionLabel}>PERSONAL DETAILS</Text>
           <View style={styles.detailsBox}>{items.slice(0, 3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View></View>)}</View>
+          <Text style={styles.sectionLabel}>ADDRESS</Text>
+          <Pressable
+            style={styles.detailsBox}
+            onPress={() => router.push('/address')}
+            accessibilityRole="button"
+            accessibilityLabel={addressValue ? 'Edit address' : 'Add address'}
+          >
+            <View style={styles.detail}>
+              <View style={styles.detailIcon}><MapPin size={16} color={colors.forest} /></View>
+              <View style={styles.detailCopy}>
+                <Text style={styles.label}>Home town</Text>
+                <Text style={styles.value}>{addressValue || 'Add your address'}</Text>
+              </View>
+              <Pencil size={16} color={colors.forest} />
+            </View>
+          </Pressable>
           <Text style={styles.sectionLabel}>LEARNING PROFILE</Text>
           <View style={styles.detailsBox}>{items.slice(3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View></View>)}
             <View style={styles.detail}><View style={styles.detailIcon}><FileText size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>Resume</Text><Text style={styles.value}>{user.resume || 'No resume added'}</Text></View><ChevronRight size={17} color={colors.muted} /></View>

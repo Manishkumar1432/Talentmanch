@@ -112,6 +112,7 @@ export function mapApiUser(user) {
     phone: user.phone,
     email: user.email,
     qualification: user.qualification,
+    address: user.address || null,
     role: user.role,
     photo: user.photoUrl || null,
     resume: user.resumeName || user.resumeUrl || '',

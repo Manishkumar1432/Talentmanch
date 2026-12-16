@@ -49,6 +49,13 @@ router.patch('/me', async (req, res) => {
     phone: z.string().trim().regex(/^\+?[0-9\s-]{10,15}$/).optional(),
     email: z.string().trim().email().transform((value) => value.toLowerCase()).optional(),
     qualification: z.string().trim().min(2).max(160).optional(),
+    address: z.object({
+      town: z.string().trim().max(100),
+      district: z.string().trim().max(100),
+      state: z.string().trim().max(100),
+      pincode: z.string().trim().regex(/^[0-9]{6}$/),
+      landmark: z.string().trim().max(160),
+    }).optional(),
     photoUrl: z.string().url().or(z.literal('')).optional(),
     resumeUrl: z.string().url().or(z.literal('')).optional(),
   }).strict();

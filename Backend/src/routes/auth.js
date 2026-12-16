@@ -28,6 +28,13 @@ function publicUser(user, learningData = null) {
     phone: user.phone,
     email: user.email,
     qualification: user.qualification,
+    address: {
+      town: user.address?.town || '',
+      district: user.address?.district || '',
+      state: user.address?.state || '',
+      pincode: user.address?.pincode || '',
+      landmark: user.address?.landmark || '',
+    },
     role: user.role,
     photoUrl: user.photoUrl || (user.photoData && user.photoMimeType ? `data:${user.photoMimeType};base64,${user.photoData.toString('base64')}` : ''),
     resumeUrl: user.resumeUrl,

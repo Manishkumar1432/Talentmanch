@@ -5,6 +5,7 @@ const demoUser = {
   name: 'Aarav Kapoor', phone: '+91 98765 43210', email: 'aarav.kapoor@email.com',
   qualification: 'BCA, 2nd year', role: 'student', subject: 'Java & Spring Boot',
   topics: ['OOP', 'Collections', 'Spring Boot'], availability: 'Weekdays, after 6 PM',
+  address: null,
   budget: '₹400–600 / hr', resume: 'aarav_resume.pdf',
   photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&crop=faces',
 };
