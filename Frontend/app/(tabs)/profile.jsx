@@ -11,9 +11,14 @@ export default function ProfileScreen() {
   useAppTheme();
   const { user, logout } = useSession();
   const address = user.address;
-  const addressValue = address
-    ? [address.town, address.district, address.state, address.pincode, address.landmark].filter(Boolean).join(', ')
-    : '';
+  const addressItems = [
+    { label: 'Home town / City', value: address?.town },
+    { label: 'District', value: address?.district },
+    { label: 'State', value: address?.state },
+    { label: 'PIN code', value: address?.pincode },
+    { label: 'Landmark', value: address?.landmark },
+  ];
+  const hasAddress = addressItems.some(({ value }) => value);
   const items = [
     { icon: Phone, label: 'Mobile number', value: user.phone },
     { icon: Mail, label: 'Email address', value: user.email },
@@ -39,16 +44,22 @@ export default function ProfileScreen() {
             style={styles.detailsBox}
             onPress={() => router.push('/address')}
             accessibilityRole="button"
-            accessibilityLabel={addressValue ? 'Edit address' : 'Add address'}
+            accessibilityLabel={hasAddress ? 'Edit address' : 'Add address'}
           >
-            <View style={styles.detail}>
-              <View style={styles.detailIcon}><MapPin size={16} color={colors.forest} /></View>
-              <View style={styles.detailCopy}>
-                <Text style={styles.label}>Home town</Text>
-                <Text style={styles.value}>{addressValue || 'Add your address'}</Text>
+            {addressItems.map(({ label, value }, index) => (
+              <View style={styles.detail} key={label}>
+                <View style={styles.detailIcon}><MapPin size={16} color={colors.forest} /></View>
+                <View style={styles.detailCopy}>
+                  <Text style={styles.label}>{label}</Text>
+                  <Text style={styles.value}>{value || 'Not added'}</Text>
+                </View>
+                {index === 0 ? <Pencil size={16} color={colors.forest} /> : null}
               </View>
-              <Pencil size={16} color={colors.forest} />
-            </View>
+            ))}
+          </Pressable>
+          <Pressable style={styles.editButton} onPress={() => router.push('/address')}>
+            <Pencil size={16} color={colors.forest} />
+            <Text style={styles.editText}>Edit Address</Text>
           </Pressable>
           <Text style={styles.sectionLabel}>LEARNING PROFILE</Text>
           <View style={styles.detailsBox}>{items.slice(3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View></View>)}

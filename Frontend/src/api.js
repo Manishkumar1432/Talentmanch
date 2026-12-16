@@ -1,8 +1,14 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 
 const defaultApiUrl = 'https://talentmanch.onrender.com/api';
-const apiUrl = (process.env.EXPO_PUBLIC_API_URL || defaultApiUrl).replace(/\/$/, '');
+const devServerHost = Constants.expoConfig?.hostUri?.replace(/:\d+$/, '');
+const localApiHost = Platform.OS === 'android'
+  ? devServerHost && devServerHost !== 'localhost' ? devServerHost : '10.0.2.2'
+  : '127.0.0.1';
+const localApiUrl = `http://${localApiHost}:5000/api`;
+const apiUrl = (__DEV__ ? localApiUrl : process.env.EXPO_PUBLIC_API_URL || defaultApiUrl).replace(/\/$/, '');
 export const getApiBaseUrl = () => apiUrl.replace(/\/api$/, '');
 const tokenKey = 'gurusaathi-auth-token';
 const cachedUserKey = 'gurusaathi-cached-user';
