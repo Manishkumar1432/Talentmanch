@@ -8,11 +8,13 @@ import { useSession } from '../../src/context/SessionContext';
 import { usePeople } from '../../src/hooks/usePeople';
 import { apiRequest } from '../../src/api';
 import { useAppTheme } from '../../src/context/ThemeContext';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../../src/theme';
 import AppDrawer from '../../src/components/AppDrawer';
 
 export default function HomeScreen() {
   useAppTheme();
+  const { language, t } = useLanguage();
   const { user, isAuthenticated } = useSession();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [incomingRequestCount, setIncomingRequestCount] = useState(0);
@@ -21,7 +23,7 @@ export default function HomeScreen() {
   const firstName = typeof user?.name === 'string' ? user.name.trim().split(/\s+/)[0] : '';
   const isStudent = user.role === 'student';
   const { people: matches, loading } = usePeople(isStudent ? 'teacher' : 'student');
-  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
+  const today = new Date().toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
   const preferredSubject = user?.subject?.trim().toLowerCase() || '';
   const preferredTopics = (user?.topics || []).map((topic) => topic.toLowerCase()).filter(Boolean);
   const preferredMatches = matches.filter((person) => {
@@ -100,12 +102,12 @@ export default function HomeScreen() {
           </View>
           <Text style={styles.eyebrow}>{today}</Text>
           <View style={styles.greetingRow}>
-            <Pressable style={styles.iconButton} onPress={() => setDrawerVisible(true)} accessibilityLabel="Open menu"><Menu size={19} color={colors.ink} /></Pressable>
-            <Text style={styles.greeting}>Welcome{firstName ? `, ${firstName}` : ''} <Text style={styles.wave}>✦</Text></Text>
+            <Pressable style={styles.iconButton} onPress={() => setDrawerVisible(true)} accessibilityLabel={t('Open menu')}><Menu size={19} color={colors.ink} /></Pressable>
+            <Text style={styles.greeting}>{t('Welcome')}{firstName ? `, ${firstName}` : ''} <Text style={styles.wave}>✦</Text></Text>
             </View>
           </View>
           <View style={styles.headerActions}>
-            <Pressable style={styles.iconButton} onPress={() => router.push('/requests')} accessibilityLabel="Requests"><Bell size={19} color={colors.ink} /></Pressable>
+            <Pressable style={styles.iconButton} onPress={() => router.push('/requests')} accessibilityLabel={t('Requests')}><Bell size={19} color={colors.ink} /></Pressable>
             <Pressable onPress={() => router.push('/(tabs)/profile')}><Avatar person={user} size={42} /></Pressable>
           </View>
         </Entrance>
@@ -113,17 +115,17 @@ export default function HomeScreen() {
         <Entrance delay={60}>
           <View style={styles.hero}>
             <View style={styles.heroCopy}>
-              <View style={styles.livePill}><Sparkles size={12} color={colors.lime} /><Text style={styles.liveText}>YOUR LEARNING CIRCLE</Text></View>
-              <Text style={styles.heroTitle}>{isStudent ? 'A better way to\nlearn starts here.' : 'Your next great\nstudent is here.'}</Text>
-              <Text style={styles.heroBody}>{isStudent ? 'Find a mentor who makes the hard things click.' : 'Meet motivated learners who match your expertise.'}</Text>
+              <View style={styles.livePill}><Sparkles size={12} color={colors.lime} /><Text style={styles.liveText}>{t('YOUR LEARNING CIRCLE')}</Text></View>
+              <Text style={styles.heroTitle}>{t(isStudent ? 'A better way to\nlearn starts here.' : 'Your next great\nstudent is here.')}</Text>
+              <Text style={styles.heroBody}>{t(isStudent ? 'Find a mentor who makes the hard things click.' : 'Meet motivated learners who match your expertise.')}</Text>
               <Pressable style={styles.heroButton} onPress={() => router.push(isStudent ? '/(tabs)/teachers' : '/(tabs)/students')}>
-                <Text style={styles.heroButtonText}>{isStudent ? 'Find a mentor' : 'Meet learners'}</Text><ChevronRight size={16} color={colors.forestDeep} />
+                <Text style={styles.heroButtonText}>{t(isStudent ? 'Find a mentor' : 'Meet learners')}</Text><ChevronRight size={16} color={colors.forestDeep} />
               </Pressable>
             </View>
             <View style={styles.heroArtwork}>
               <View style={styles.sunShape} />
               <View style={styles.bookShape}><BookOpenCheck size={31} color={colors.forestDeep} strokeWidth={1.7} /></View>
-              <View style={styles.artNote}><Text style={styles.artNoteText}>GROW{ '\n' }TOGETHER</Text></View>
+              <View style={styles.artNote}><Text style={styles.artNoteText}>{t('GROW\nTOGETHER')}</Text></View>
               <View style={styles.artSpark}><Sparkles size={15} color={colors.lime} /></View>
             </View>
           </View>
@@ -132,33 +134,33 @@ export default function HomeScreen() {
         <Entrance delay={100} style={styles.focusCard}>
           <View style={styles.focusHeader}>
             <View style={styles.focusIcon}><Target size={18} color={colors.forest} /></View>
-            <View style={styles.focusHeading}><Text style={styles.focusEyebrow}>{isStudent ? 'LEARNING FOCUS' : 'TEACHING FOCUS'}</Text><Text style={styles.focusTitle}>{user.subject || 'Choose your subject'}</Text></View>
+            <View style={styles.focusHeading}><Text style={styles.focusEyebrow}>{t(isStudent ? 'LEARNING FOCUS' : 'TEACHING FOCUS')}</Text><Text style={styles.focusTitle}>{user.subject || t('Choose your subject')}</Text></View>
             <Text style={styles.progressValue}>{focusProgress}%</Text>
           </View>
           <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${focusProgress}%` }]} /></View>
           <View style={styles.focusDetails}>
-            <View style={styles.focusDetail}><ClipboardList size={14} color={colors.forest} /><Text style={styles.focusDetailText}>{user.topics?.length ? `${user.topics.length} topics` : 'Add topics'}</Text></View>
-            <View style={styles.focusDetail}><CalendarClock size={14} color={colors.forest} /><Text style={styles.focusDetailText} numberOfLines={1}>{user.availability || 'Set your availability'}</Text></View>
+            <View style={styles.focusDetail}><ClipboardList size={14} color={colors.forest} /><Text style={styles.focusDetailText}>{user.topics?.length ? `${user.topics.length}${t(' topics')}` : t('Add topics')}</Text></View>
+            <View style={styles.focusDetail}><CalendarClock size={14} color={colors.forest} /><Text style={styles.focusDetailText} numberOfLines={1}>{user.availability || t('Set your availability')}</Text></View>
             {priceLabel ? <Text style={styles.priceTag}>{priceLabel}</Text> : null}
           </View>
           <Pressable style={styles.editPlan} onPress={() => router.push('/requirement')}>
-            <Text style={styles.editPlanText}>{focusProgress === 100 ? 'Update my plan' : 'Complete my plan'}</Text><ChevronRight size={15} color={colors.forest} />
+            <Text style={styles.editPlanText}>{t(focusProgress === 100 ? 'Update my plan' : 'Complete my plan')}</Text><ChevronRight size={15} color={colors.forest} />
           </Pressable>
         </Entrance>
 
         <Entrance delay={140} style={styles.quickSection}>
-          <Text style={styles.quickTitle}>Quick access</Text>
+          <Text style={styles.quickTitle}>{t('Quick access')}</Text>
           <View style={styles.quickRow}>
             <Pressable style={styles.quickAction} onPress={() => router.push(isStudent ? '/(tabs)/teachers' : '/(tabs)/students')}>
               <View style={styles.quickIcon}><Search size={17} color={colors.forest} /></View>
-              <Text style={styles.quickActionTitle}>{isStudent ? 'Find a teacher' : 'Find a student'}</Text>
-              <Text style={styles.quickActionBody}>{matches.length ? `${matches.length} profiles to explore` : 'Explore your community'}</Text>
+              <Text style={styles.quickActionTitle}>{t(isStudent ? 'Find a teacher' : 'Find a student')}</Text>
+              <Text style={styles.quickActionBody}>{matches.length ? `${matches.length}${t(' profiles to explore')}` : t('Explore your community')}</Text>
             </Pressable>
             <Pressable style={[styles.quickAction, styles.requestsAction]} onPress={() => router.push('/requests')}>
               <View style={[styles.quickIcon, styles.requestIcon]}><Bell size={17} color={colors.coral} /></View>
-              <Text style={styles.quickActionTitle}>My requests</Text>
+              <Text style={styles.quickActionTitle}>{t('My requests')}</Text>
               <Text style={styles.quickActionBody}>
-                {requestCountError ? 'Could not load requests' : `${incomingRequestCount} new ${incomingRequestCount === 1 ? 'request' : 'requests'}`}
+                {requestCountError ? t('Could not load requests') : `${incomingRequestCount}${t(incomingRequestCount === 1 ? ' new request' : ' new requests')}`}
               </Text>
               <View style={styles.requestCountBadge}>
                 <Text style={styles.requestCountText}>{requestCountError ? '!' : incomingRequestCount}</Text>
@@ -168,7 +170,7 @@ export default function HomeScreen() {
         </Entrance>
 
         <Entrance delay={120} style={styles.matchStrip}>
-          <View style={styles.matchTextWrap}><Text style={styles.matchNumber}>{String(matches.length).padStart(2, '0')}</Text><Text style={styles.matchCaption}>people in{ '\n' }your circle</Text></View>
+          <View style={styles.matchTextWrap}><Text style={styles.matchNumber}>{String(matches.length).padStart(2, '0')}</Text><Text style={styles.matchCaption}>{t('people in\nyour circle')}</Text></View>
           <View style={styles.avatarStack}>
             {matches.slice(0, 3).map((person, index) => <Avatar key={person.id} person={person} size={37} style={{ marginLeft: index ? -11 : 0, borderWidth: 2, borderColor: colors.canvas, zIndex: 3 - index }} />)}
           </View>
@@ -176,21 +178,21 @@ export default function HomeScreen() {
         </Entrance>
 
         <Entrance delay={180} style={styles.section}>
-          <SectionTitle title={isStudent ? 'People you may like' : 'Learners near you'} action="See all" onPress={() => router.push(isStudent ? '/(tabs)/teachers' : '/(tabs)/students')} />
+          <SectionTitle title={t(isStudent ? 'People you may like' : 'Learners near you')} action={t('See all')} onPress={() => router.push(isStudent ? '/(tabs)/teachers' : '/(tabs)/students')} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
             {availableSubjects.map((subject) => {
               const active = effectiveSubject === subject;
-              return <Pressable key={subject} onPress={() => setSelectedSubject(subject)} style={[styles.filter, active && styles.activeFilter]}><Text style={[styles.filterText, active && styles.activeFilterText]}>{subject}</Text></Pressable>;
+              return <Pressable key={subject} onPress={() => setSelectedSubject(subject)} style={[styles.filter, active && styles.activeFilter]}><Text style={[styles.filterText, active && styles.activeFilterText]}>{t(subject)}</Text></Pressable>;
             })}
           </ScrollView>
-          {loading ? <Text style={styles.emptyMatches}>Finding your learning circle…</Text> : null}
+          {loading ? <Text style={styles.emptyMatches}>{t('Finding your learning circle…')}</Text> : null}
           {shownMatches.slice(0, 2).map((person) => <PersonCard key={person.id} person={person} role={isStudent ? 'teacher' : 'student'} onPress={() => router.push(isStudent ? '/(tabs)/teachers' : '/(tabs)/students')} />)}
-          {!loading && shownMatches.length === 0 ? <Text style={styles.emptyMatches}>No matches for this subject yet. Try another filter.</Text> : null}
+          {!loading && shownMatches.length === 0 ? <Text style={styles.emptyMatches}>{t('No matches for this subject yet. Try another filter.')}</Text> : null}
         </Entrance>
 
         <Entrance delay={220} style={styles.tipRow}>
           <View style={styles.tipIcon}><Search size={18} color={colors.forest} /></View>
-          <View style={styles.tipCopy}><Text style={styles.tipTitle}>Make your match more precise</Text><Text style={styles.tipBody}>Add your schedule and budget preferences.</Text></View>
+          <View style={styles.tipCopy}><Text style={styles.tipTitle}>{t('Make your match more precise')}</Text><Text style={styles.tipBody}>{t('Add your schedule and budget preferences.')}</Text></View>
           <Pressable onPress={() => router.push('/requirement')} hitSlop={8}><ChevronRight size={19} color={colors.forest} /></Pressable>
         </Entrance>
       </ScrollView>

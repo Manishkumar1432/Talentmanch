@@ -8,38 +8,40 @@ import { useSession } from '../../src/context/SessionContext';
 import { usePeople } from '../../src/hooks/usePeople';
 import { apiRequest } from '../../src/api';
 import { useAppTheme } from '../../src/context/ThemeContext';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../../src/theme';
 
 export default function TeachersScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { user } = useSession();
   const [query, setQuery] = useState('');
   const [expandedProfileId, setExpandedProfileId] = useState('');
   const { people: visible, loading, error } = usePeople('teacher', query);
   async function contact(person) {
-    if (!user.id || !/^[a-f\d]{24}$/i.test(user.id)) return Alert.alert('Demo profile', 'Sign in with an account to send a connection request.');
+    if (!user.id || !/^[a-f\d]{24}$/i.test(user.id)) return Alert.alert(t('Demo profile'), t('Sign in with an account to send a connection request.'));
     try {
       await apiRequest('/requests', { method: 'POST', body: JSON.stringify({ to: person.id, message: `Hello ${person.name}, I would like to connect on Talentmanch.` }) });
-      Alert.alert('Request sent', `Your request was sent to ${person.name}.`);
+      Alert.alert(t('Request sent'), t('Your request was sent to {name}.', { name: person.name }));
     } catch (requestError) {
-      Alert.alert('Could not send request', requestError.message);
+      Alert.alert(t('Could not send request'), t(requestError.message));
     }
   }
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Entrance>
-          <Text style={styles.kicker}>{user.role === 'teacher' ? 'YOUR TEACHER COMMUNITY' : 'LEARN FROM THE BEST'}</Text>
-          <Text style={styles.title}>Teachers</Text>
-          <Text style={styles.subtitle}>Great guides make every lesson count.</Text>
-          <View style={styles.searchRow}><Search size={18} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search subject, topic, name" placeholderTextColor={colors.muted} style={styles.searchInput} /><Pressable accessibilityLabel="Filters"><SlidersHorizontal size={18} color={colors.forest} /></Pressable></View>
-          <SectionTitle title="Recommended for you" action={`${visible.length} tutors`} />
-          {loading ? <Text style={styles.empty}>Finding your teachers…</Text> : null}
+          <Text style={styles.kicker}>{t(user.role === 'teacher' ? 'YOUR TEACHER COMMUNITY' : 'LEARN FROM THE BEST')}</Text>
+          <Text style={styles.title}>{t('Teachers')}</Text>
+          <Text style={styles.subtitle}>{t('Great guides make every lesson count.')}</Text>
+          <View style={styles.searchRow}><Search size={18} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder={t('Search subject, topic, name')} placeholderTextColor={colors.muted} style={styles.searchInput} /><Pressable accessibilityLabel={t('Filters')}><SlidersHorizontal size={18} color={colors.forest} /></Pressable></View>
+          <SectionTitle title={t('Recommended for you')} action={`${visible.length}${t(' tutors')}`} />
+          {loading ? <Text style={styles.empty}>{t('Finding your teachers…')}</Text> : null}
           {visible.map((person) => <View key={person.id}>
-            <PersonCard person={person} role="teacher" isConnected={person.isConnected} connectLabel="Connect" onPress={() => contact(person)} onViewProfile={() => setExpandedProfileId((current) => current === person.id ? '' : person.id)} />
+            <PersonCard person={person} role="teacher" isConnected={person.isConnected} connectLabel={t('Connect')} onPress={() => contact(person)} onViewProfile={() => setExpandedProfileId((current) => current === person.id ? '' : person.id)} />
             {person.isConnected && expandedProfileId === person.id ? <ConnectedProfileDetails personId={person.id} /> : null}
           </View>)}
-          {!loading && visible.length === 0 ? <Text style={styles.empty}>{error || 'No teachers found. Try another search.'}</Text> : null}
+          {!loading && visible.length === 0 ? <Text style={styles.empty}>{error ? t(error) : t('No teachers found. Try another search.')}</Text> : null}
         </Entrance>
       </ScrollView>
     </SafeAreaView>

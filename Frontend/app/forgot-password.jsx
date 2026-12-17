@@ -6,10 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest } from '../src/api';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function ForgotPasswordScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const [step, setStep] = useState('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -21,25 +23,25 @@ export default function ForgotPasswordScreen() {
   const [busy, setBusy] = useState(false);
 
   async function sendCode() {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter a valid email address.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError(t('Enter a valid email address.'));
     setBusy(true);
     setError('');
     setNotice('');
     try {
       await apiRequest('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email: email.trim() }) });
-      if (step === 'code') setNotice('A new code is on its way.');
+      if (step === 'code') setNotice(t('A new code is on its way.'));
       setStep('code');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     } finally {
       setBusy(false);
     }
   }
 
   async function resetPassword() {
-    if (!/^\d{6}$/.test(code.trim())) return setError('Enter the 6-digit code from your email.');
-    if (password.length < 8) return setError('Use at least 8 characters for your new password.');
-    if (password !== confirm) return setError('Passwords do not match.');
+    if (!/^\d{6}$/.test(code.trim())) return setError(t('Enter the 6-digit code from your email.'));
+    if (password.length < 8) return setError(t('Use at least 8 characters for your new password.'));
+    if (password !== confirm) return setError(t('Passwords do not match.'));
     setBusy(true);
     setError('');
     setNotice('');
@@ -47,7 +49,7 @@ export default function ForgotPasswordScreen() {
       await apiRequest('/auth/reset-password', { method: 'POST', body: JSON.stringify({ email: email.trim(), code: code.trim(), password }) });
       setStep('done');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     } finally {
       setBusy(false);
     }
@@ -66,9 +68,9 @@ export default function ForgotPasswordScreen() {
   }
 
   const copy = {
-    email: { icon: MailCheck, title: 'Forgot your password?', subtitle: 'Enter your account email and we’ll send you a 6-digit reset code.' },
-    code: { icon: KeyRound, title: 'Check your inbox.', subtitle: `If an account matches ${email.trim()}, a 6-digit code will arrive shortly. It expires in 10 minutes.` },
-    done: { icon: KeyRound, title: 'Password updated.', subtitle: 'You can now sign in with your new password.' },
+    email: { icon: MailCheck, title: t('Forgot your password?'), subtitle: t('Enter your account email and we’ll send you a 6-digit reset code.') },
+    code: { icon: KeyRound, title: t('Check your inbox.'), subtitle: t('If an account matches {email}, a 6-digit code will arrive shortly. It expires in 10 minutes.', { email: email.trim() }) },
+    done: { icon: KeyRound, title: t('Password updated.'), subtitle: t('You can now sign in with your new password.') },
   }[step];
   const Icon = copy.icon;
 
@@ -78,7 +80,7 @@ export default function ForgotPasswordScreen() {
         <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={handleBack}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.icon}><Icon size={24} color={colors.forest} /></View>
-          <Text style={styles.kicker}>ACCOUNT RECOVERY</Text>
+          <Text style={styles.kicker}>{t('ACCOUNT RECOVERY')}</Text>
           <Text style={styles.title}>{copy.title}</Text>
           <Text style={styles.subtitle}>{copy.subtitle}</Text>
           {step === 'email' ? <><FormField label="Email address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" error={error} /><PrimaryButton title={busy ? 'Sending…' : 'Send reset code'} onPress={sendCode} disabled={busy} /></> : null}
@@ -86,11 +88,11 @@ export default function ForgotPasswordScreen() {
             <FormField label="6-digit code" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" keyboardType="number-pad" maxLength={6} />
             <FormField label="New password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry={!show} right={<Pressable onPress={() => setShow(!show)} hitSlop={8}>{show ? <EyeOff size={17} color={colors.muted} /> : <Eye size={17} color={colors.muted} />}</Pressable>} />
             <FormField label="Confirm password" value={confirm} onChangeText={setConfirm} placeholder="Re-enter your password" secureTextEntry={!show} error={error} />
-            {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+            {notice ? <Text style={styles.notice}>{t(notice)}</Text> : null}
             <PrimaryButton title={busy ? 'Updating…' : 'Update password'} onPress={resetPassword} disabled={busy} />
-            <Pressable style={styles.resend} onPress={sendCode} disabled={busy}><Text style={styles.resendText}>Didn’t get a code? Resend</Text></Pressable>
+            <Pressable style={styles.resend} onPress={sendCode} disabled={busy}><Text style={styles.resendText}>{t('Didn’t get a code? Resend')}</Text></Pressable>
           </> : null}
-          {step === 'done' ? <Pressable style={styles.done} onPress={() => router.replace('/login')}><Text style={styles.doneText}>Back to sign in</Text></Pressable> : null}
+          {step === 'done' ? <Pressable style={styles.done} onPress={() => router.replace('/login')}><Text style={styles.doneText}>{t('Back to sign in')}</Text></Pressable> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -7,10 +7,12 @@ import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest, mapApiUser } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function AddressScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { user, setUser, isAuthenticated } = useSession();
   const currentAddress = user.address || {};
   const [fields, setFields] = useState({
@@ -33,7 +35,7 @@ export default function AddressScreen() {
       landmark: fields.landmark.trim(),
     };
     if (!address.town || !address.district || !address.state || !/^[0-9]{6}$/.test(address.pincode)) {
-      setError('Enter town/city, district, state and a valid 6-digit PIN code.');
+      setError(t('Enter town/city, district, state and a valid 6-digit PIN code.'));
       return;
     }
     setError('');
@@ -51,7 +53,7 @@ export default function AddressScreen() {
       if (router.canGoBack()) router.back();
       else router.replace('/(tabs)/profile');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     } finally {
       setBusy(false);
     }
@@ -65,15 +67,15 @@ export default function AddressScreen() {
             <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/profile')}>
               <ArrowLeft size={19} color={colors.ink} />
             </Pressable>
-            <Text style={styles.title}>Your address</Text>
+            <Text style={styles.title}>{t('Your address')}</Text>
           </View>
-          <Text style={styles.subtitle}>Add the details used to identify your home location.</Text>
+          <Text style={styles.subtitle}>{t('Add the details used to identify your home location.')}</Text>
           <FormField label="Home town / City" value={fields.town} onChangeText={(value) => update('town', value)} placeholder="Enter town or city" autoCapitalize="words" />
           <FormField label="District" value={fields.district} onChangeText={(value) => update('district', value)} placeholder="Enter district" autoCapitalize="words" />
           <FormField label="State" value={fields.state} onChangeText={(value) => update('state', value)} placeholder="Enter state" autoCapitalize="words" />
           <FormField label="PIN code" value={fields.pincode} onChangeText={(value) => update('pincode', value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="6-digit PIN code" keyboardType="number-pad" />
           <FormField label="Landmark (optional)" value={fields.landmark} onChangeText={(value) => update('landmark', value)} placeholder="Near a school, market or famous place" autoCapitalize="words" />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text style={styles.error}>{t(error)}</Text> : null}
           <PrimaryButton title={busy ? 'Saving address…' : 'Save address'} onPress={saveAddress} disabled={busy} icon={Check} />
         </ScrollView>
       </KeyboardAvoidingView>

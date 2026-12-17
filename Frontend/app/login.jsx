@@ -7,10 +7,12 @@ import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest, mapApiUser, saveToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function LoginScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { setUser, setIsAuthenticated } = useSession();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +24,7 @@ export default function LoginScreen() {
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier.trim());
     const isPhone = /^\+?[0-9\s-]{10,15}$/.test(identifier.trim());
     if ((!isEmail && !isPhone) || password.length < 8) {
-      setError('Enter a valid email or mobile number and a password of at least 8 characters.');
+      setError(t('Enter a valid email or mobile number and a password of at least 8 characters.'));
       return;
     }
     setBusy(true);
@@ -35,7 +37,7 @@ export default function LoginScreen() {
       setIsAuthenticated(true);
       router.replace('/(tabs)');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     } finally {
       setBusy(false);
     }
@@ -47,15 +49,15 @@ export default function LoginScreen() {
         <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/signup')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.brandMark}><Sparkles size={20} color={colors.lime} /></View>
-          <Text style={styles.eyebrow}>WELCOME BACK</Text>
-          <Text style={styles.title}>Let’s pick up{ '\n' }where you left off.</Text>
-          <Text style={styles.subtitle}>A good lesson can change everything.</Text>
+          <Text style={styles.eyebrow}>{t('WELCOME BACK')}</Text>
+          <Text style={styles.title}>{t('Let’s pick up\nwhere you left off.')}</Text>
+          <Text style={styles.subtitle}>{t('A good lesson can change everything.')}</Text>
           <FormField label="Email or mobile number" value={identifier} onChangeText={setIdentifier} placeholder="you@example.com or 98765 43210" keyboardType="email-address" autoCapitalize="none" />
           <FormField label="Password" value={password} onChangeText={setPassword} placeholder="Enter your password" secureTextEntry={!showPassword} error={error} right={<Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={9}>{showPassword ? <EyeOff size={17} color={colors.muted} /> : <Eye size={17} color={colors.muted} />}</Pressable>} />
-          <Pressable style={styles.forgot} onPress={() => router.push('/forgot-password')}><Text style={styles.forgotText}>Forgot password?</Text></Pressable>
+          <Pressable style={styles.forgot} onPress={() => router.push('/forgot-password')}><Text style={styles.forgotText}>{t('Forgot password?')}</Text></Pressable>
           <PrimaryButton title={busy ? 'Signing in…' : 'Sign in'} onPress={submit} disabled={busy} icon={LockKeyhole} />
-          <View style={styles.bottomLink}><Text style={styles.bottomText}>New to Talentmanch? </Text><Pressable onPress={() => router.push('/signup')}><Text style={styles.link}>Create account</Text></Pressable></View>
-          <Text style={styles.legal}>By continuing, you agree to our Terms of Service and Privacy Policy.</Text>
+          <View style={styles.bottomLink}><Text style={styles.bottomText}>{t('New to Talentmanch? ')}</Text><Pressable onPress={() => router.push('/signup')}><Text style={styles.link}>{t('Create account')}</Text></Pressable></View>
+          <Text style={styles.legal}>{t('By continuing, you agree to our Terms of Service and Privacy Policy.')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

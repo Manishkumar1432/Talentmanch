@@ -8,10 +8,12 @@ import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest, mapApiUser, uploadPhoto } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function EditProfileScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { user, setUser, isAuthenticated } = useSession();
   const [fields, setFields] = useState({ name: user.name || '', phone: user.phone || '', email: user.email || '', qualification: user.qualification || '', resumeLink: user.resumeUrl || '' });
   const [photo, setPhoto] = useState(user.photo);
@@ -34,7 +36,7 @@ export default function EditProfileScreen() {
 
   async function save() {
     if (!fields.name.trim() || !/^\+?[0-9\s-]{10,15}$/.test(fields.phone.trim()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) {
-      setError('Enter your name, a valid mobile number and a valid email address.');
+      setError(t('Enter your name, a valid mobile number and a valid email address.'));
       return;
     }
     setError('');
@@ -57,7 +59,7 @@ export default function EditProfileScreen() {
       }
       closeScreen();
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     }
   }
 
@@ -65,8 +67,8 @@ export default function EditProfileScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
-        <View style={styles.header}><Pressable style={styles.back} onPress={closeScreen}><ArrowLeft size={19} color={colors.ink} /></Pressable><Text style={styles.title}>Edit profile</Text></View>
-        <Pressable style={styles.photoButton} onPress={pickPhoto} accessibilityLabel="Change profile photo">
+        <View style={styles.header}><Pressable style={styles.back} onPress={closeScreen} accessibilityLabel={t('Go back')}><ArrowLeft size={19} color={colors.ink} /></Pressable><Text style={styles.title}>{t('Edit profile')}</Text></View>
+        <Pressable style={styles.photoButton} onPress={pickPhoto} accessibilityLabel={t('Change profile photo')}>
           {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : <View style={styles.emptyPhoto}><Camera size={24} color={colors.forest} /></View>}
           <View style={styles.photoEdit}><Camera size={14} color={colors.paper} /></View>
         </Pressable>
@@ -75,9 +77,9 @@ export default function EditProfileScreen() {
         <FormField label="Email address" value={fields.email} onChangeText={(value) => update('email', value)} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
         <FormField label="Qualification" value={fields.qualification} onChangeText={(value) => update('qualification', value)} placeholder="Your qualification" />
         <FormField label="Resume link" value={fields.resumeLink} onChangeText={(value) => update('resumeLink', value)} placeholder="https://your-resume-link.com" autoCapitalize="none" />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.error}>{t(error)}</Text> : null}
         <PrimaryButton title="Save changes" onPress={save} />
-        <Pressable style={styles.changePassword} onPress={() => Alert.alert('Change password', 'A secure password change flow will be available after your account is connected.')}><Text style={styles.changeText}>Change password</Text></Pressable>
+        <Pressable style={styles.changePassword} onPress={() => Alert.alert(t('Change password'), t('A secure password change flow will be available after your account is connected.'))}><Text style={styles.changeText}>{t('Change password')}</Text></Pressable>
       </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

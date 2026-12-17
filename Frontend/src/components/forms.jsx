@@ -1,15 +1,17 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useLanguage } from '../context/LanguageContext';
 import { colors, createThemedStyles } from '../theme';
 
 export function FormField({ label, value, onChangeText, placeholder, error, keyboardType = 'default', secureTextEntry = false, autoCapitalize = 'sentences', multiline = false, right, ...props }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.fieldWrap}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{t(label)}</Text>
       <View style={[styles.inputWrap, multiline && styles.multilineWrap, error && styles.inputError]}>
         <TextInput
           value={value ?? ''}
           onChangeText={onChangeText}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           placeholderTextColor={colors.muted}
           keyboardType={keyboardType}
           secureTextEntry={secureTextEntry}
@@ -21,18 +23,19 @@ export function FormField({ label, value, onChangeText, placeholder, error, keyb
         />
         {right}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{t(error)}</Text> : null}
     </View>
   );
 }
 
 export function RoleSwitch({ value, onChange }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.roleSwitch}>
       {['student', 'teacher'].map((role) => {
         const active = value === role;
         return <Pressable key={role} accessibilityRole="radio" accessibilityState={{ selected: active }} onPress={() => onChange(role)} style={[styles.roleOption, active && styles.roleOptionActive]}>
-          <Text style={[styles.roleText, active && styles.roleTextActive]}>{role === 'student' ? 'Student' : 'Teacher'}</Text>
+          <Text style={[styles.roleText, active && styles.roleTextActive]}>{t(role === 'student' ? 'Student' : 'Teacher')}</Text>
         </Pressable>;
       })}
     </View>
@@ -40,7 +43,8 @@ export function RoleSwitch({ value, onChange }) {
 }
 
 export function PrimaryButton({ title, onPress, disabled = false, icon: Icon }) {
-  return <Pressable disabled={disabled} onPress={onPress} style={[styles.primary, disabled && styles.disabled]}>{Icon ? <Icon size={17} color={colors.paper} /> : null}<Text style={styles.primaryText}>{title}</Text></Pressable>;
+  const { t } = useLanguage();
+  return <Pressable disabled={disabled} onPress={onPress} style={[styles.primary, disabled && styles.disabled]}>{Icon ? <Icon size={17} color={colors.paper} /> : null}<Text style={styles.primaryText}>{t(title)}</Text></Pressable>;
 }
 
 const styles = createThemedStyles(() => StyleSheet.create({

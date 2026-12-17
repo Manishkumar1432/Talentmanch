@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowUpRight, BadgeCheck, Clock3, IndianRupee, Star } from 'lucide-react-native';
+import { useLanguage } from '../context/LanguageContext';
 import { colors, createThemedStyles } from '../theme';
 
 export function Entrance({ children, delay = 0, style }) {
@@ -34,8 +35,9 @@ export function SectionTitle({ title, action, onPress }) {
 }
 
 export function PersonCard({ person, role = 'teacher', onPress, isConnected = false, onViewProfile, connectLabel }) {
+  const { t } = useLanguage();
   const isTeacher = role === 'teacher';
-  const actionLabel = isConnected ? 'View profile' : connectLabel || (isTeacher ? 'Connect' : 'View');
+  const actionLabel = t(isConnected ? 'View profile' : connectLabel || (isTeacher ? 'Connect' : 'View'));
   return (
     <View style={styles.personCard}>
       <View style={styles.cardTop}>
@@ -58,7 +60,7 @@ export function PersonCard({ person, role = 'teacher', onPress, isConnected = fa
           {isTeacher ? <IndianRupee size={14} color={colors.forest} /> : <Clock3 size={14} color={colors.forest} />}
           <Text style={styles.detailText} numberOfLines={1}>{isTeacher ? person.rate : person.budget}</Text>
         </View>
-        <Pressable style={styles.connectButton} onPress={isConnected ? onViewProfile : onPress} accessibilityRole="button" accessibilityLabel={isConnected ? `View profile for ${person.name}` : `${actionLabel} ${person.name}`}>
+        <Pressable style={styles.connectButton} onPress={isConnected ? onViewProfile : onPress} accessibilityRole="button" accessibilityLabel={isConnected ? `${t('View profile')} ${person.name}` : `${actionLabel} ${person.name}`}>
           <Text style={styles.connectText}>{actionLabel}</Text><ArrowUpRight size={14} color={colors.paper} />
         </Pressable>
       </View>

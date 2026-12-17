@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Animated, Dimensions, Image, Linking, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { BookOpen, ChevronRight, ClipboardList, GraduationCap, LockKeyhole, LogOut, Moon, Pencil, Settings, ShieldCheck, Sun, Users, X } from 'lucide-react-native';
+import { BookOpen, ChevronRight, CircleHelp, ClipboardList, GraduationCap, Info, Languages, LockKeyhole, LogOut, Moon, Pencil, Settings, ShieldCheck, Sun, Users, X } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from './ui';
 import { useSession } from '../context/SessionContext';
 import { useAppTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { colors, createThemedStyles } from '../theme';
 
 function DrawerItem({ Icon, label, detail, onPress, accent = false }) {
@@ -26,6 +27,7 @@ function DrawerItem({ Icon, label, detail, onPress, accent = false }) {
 export default function AppDrawer({ visible, onClose }) {
   const { user, logout } = useSession();
   const { mode, setMode } = useAppTheme();
+  const { language, setLanguage, t } = useLanguage();
   const panelWidth = Math.min(Dimensions.get('window').width * 0.86, 350);
   const [translateX] = useState(() => new Animated.Value(-panelWidth));
   const [scrimOpacity] = useState(() => new Animated.Value(0));
@@ -87,6 +89,14 @@ export default function AppDrawer({ visible, onClose }) {
     }
   }
 
+  async function selectLanguage(nextLanguage) {
+    try {
+      await setLanguage(nextLanguage);
+    } catch {
+      Alert.alert(t('Language'), t('Could not save your preference. Please try again.'));
+    }
+  }
+
   const explorePath = user.role === 'student' ? '/(tabs)/teachers' : '/(tabs)/students';
 
   return (
@@ -109,34 +119,38 @@ export default function AppDrawer({ visible, onClose }) {
                   <Avatar person={user} size={56} style={styles.avatar} />
                   <View style={styles.profileCopy}>
                     <Text style={styles.name} numberOfLines={1}>{user.name || 'Welcome'}</Text>
-                    <Text style={styles.role}>{user.role === 'student' ? 'STUDENT' : 'TEACHER'}</Text>
+                    <Text style={styles.role}>{t(user.role === 'student' ? 'STUDENT' : 'TEACHER')}</Text>
                   </View>
                 </View>
-                <Text style={styles.profileHint}>{user.subject || 'Build your learning profile and connect with your community.'}</Text>
+                <Text style={styles.profileHint}>{user.subject || t('Build your learning profile and connect with your community.')}</Text>
                 <Pressable style={styles.profileButton} onPress={() => navigate('/(tabs)/profile')}>
-                  <Text style={styles.profileButtonText}>View profile</Text>
+                  <Text style={styles.profileButtonText}>{t('View profile')}</Text>
                   <ChevronRight size={15} color={colors.forest} />
                 </Pressable>
               </View>
 
-              <Text style={styles.sectionLabel}>YOUR SPACE</Text>
+              <View style={styles.sectionDivider} />
+              <Text style={styles.sectionLabel}>{t('YOUR SPACE')}</Text>
               <View style={styles.group}>
-                <DrawerItem Icon={Pencil} label="Edit profile" detail="Personal and contact details" onPress={() => navigate('/edit-profile')} />
+                <DrawerItem Icon={Pencil} label={t('Edit profile')} detail={t('Personal and contact details')} onPress={() => navigate('/edit-profile')} />
                 <View style={styles.separator} />
-                <DrawerItem Icon={BookOpen} label="Learning plan" detail="Subjects, schedule and goals" onPress={() => navigate('/requirement')} />
+                <DrawerItem Icon={BookOpen} label={t('Learning plan')} detail={t('Subjects, schedule and goals')} onPress={() => navigate('/requirement')} />
                 <View style={styles.separator} />
-                <DrawerItem Icon={ClipboardList} label="My requests" detail="Manage your connections" onPress={() => navigate('/(tabs)/requests')} accent />
+                <DrawerItem Icon={ClipboardList} label={t('My requests')} detail={t('Manage your connections')} onPress={() => navigate('/(tabs)/requests')} accent />
               </View>
 
-              <Text style={styles.sectionLabel}>DISCOVER</Text>
+              <View style={styles.sectionDivider} />
+              <Text style={styles.sectionLabel}>{t('DISCOVER')}</Text>
               <View style={styles.group}>
-                <DrawerItem Icon={Users} label="Find people" detail={user.role === 'student' ? 'Explore teachers' : 'Explore students'} onPress={() => navigate(explorePath)} />
+                <DrawerItem Icon={Users} label={t('Find people')} detail={t(user.role === 'student' ? 'Explore teachers' : 'Explore students')} onPress={() => navigate(explorePath)} />
               </View>
 
+              <View style={styles.sectionDivider} />
               <View style={styles.settingsHeading}>
-                <Text style={styles.sectionLabel}>SETTINGS</Text>
+                <Text style={styles.sectionLabel}>{t('SETTINGS')}</Text>
                 <Settings size={14} color={colors.muted} />
               </View>
+              <Text style={styles.settingLabel}>{t('Appearance')}</Text>
               <View style={styles.modePicker}>
                 {[{ value: 'light', label: 'Light', Icon: Sun }, { value: 'dark', label: 'Dark', Icon: Moon }].map(({ value, label, Icon }) => {
                   const selected = mode === value;
@@ -149,27 +163,52 @@ export default function AppDrawer({ visible, onClose }) {
                       accessibilityState={{ selected }}
                     >
                       <Icon size={16} color={selected ? colors.paper : colors.muted} />
-                      <Text style={[styles.modeLabel, selected && styles.modeLabelSelected]}>{label} mode</Text>
+                      <Text style={[styles.modeLabel, selected && styles.modeLabelSelected]}>{t(`${label} mode`)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={styles.settingLabel}>{t('Language')}</Text>
+              <View style={styles.modePicker}>
+                {[{ value: 'en', label: 'English' }, { value: 'hi', label: 'Hindi' }].map(({ value, label }) => {
+                  const selected = language === value;
+                  return (
+                    <Pressable
+                      key={value}
+                      style={[styles.modeOption, selected && styles.modeOptionSelected]}
+                      onPress={() => selectLanguage(value)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                    >
+                      <Languages size={16} color={selected ? colors.paper : colors.muted} />
+                      <Text style={[styles.modeLabel, selected && styles.modeLabelSelected]}>{t(label)}</Text>
                     </Pressable>
                   );
                 })}
               </View>
               <View style={styles.group}>
-                <DrawerItem Icon={LockKeyhole} label="Change password" onPress={() => navigate('/change-password')} />
+                <DrawerItem Icon={LockKeyhole} label={t('Change password')} onPress={() => navigate('/change-password')} />
                 <View style={styles.separator} />
-                <DrawerItem Icon={ShieldCheck} label="Privacy policy" onPress={openPrivacyPolicy} />
+                <DrawerItem Icon={ShieldCheck} label={t('Privacy policy')} onPress={openPrivacyPolicy} />
+              </View>
+              <View style={styles.sectionDivider} />
+              <Text style={styles.sectionLabel}>{t('ABOUT & HELP')}</Text>
+              <View style={styles.group}>
+                <DrawerItem Icon={Info} label={t('About us')} detail={t('Learn about Talentmanch')} onPress={() => navigate('/about')} />
+                <View style={styles.separator} />
+                <DrawerItem Icon={CircleHelp} label={t('Help')} detail={t('FAQs and contact support')} onPress={() => navigate('/help')} />
               </View>
               <View style={styles.noteCard}>
                 <View style={styles.noteIcon}><GraduationCap size={17} color={colors.coral} /></View>
                 <View style={styles.noteCopy}>
-                  <Text style={styles.noteTitle}>Learn. Share. Grow.</Text>
-                  <Text style={styles.noteDetail}>Your next great connection starts here.</Text>
+                  <Text style={styles.noteTitle}>{t('Learn. Share. Grow.')}</Text>
+                  <Text style={styles.noteDetail}>{t('Your next great connection starts here.')}</Text>
                 </View>
               </View>
             </ScrollView>
             <Pressable style={styles.signOut} onPress={signOut}>
               <LogOut size={17} color={colors.coral} />
-              <Text style={styles.signOutText}>Sign out</Text>
+              <Text style={styles.signOutText}>{t('Sign out')}</Text>
               <ChevronRight size={16} color={colors.muted} />
             </Pressable>
           </SafeAreaView>
@@ -198,9 +237,11 @@ const styles = createThemedStyles(() => StyleSheet.create({
   profileHint: { color: '#DCE9F9', fontSize: 10, lineHeight: 15, marginTop: 12 },
   profileButton: { height: 37, backgroundColor: colors.paper, borderRadius: 10, marginTop: 13, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   profileButtonText: { color: colors.forest, fontSize: 10, fontWeight: '900' },
-  sectionLabel: { color: colors.muted, fontSize: 9, fontWeight: '900', letterSpacing: 1, marginBottom: 9 },
-  group: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 15, paddingHorizontal: 10, marginBottom: 18 },
-  item: { minHeight: 57, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
+  sectionDivider: { height: 1, backgroundColor: colors.line, marginTop: 3, marginBottom: 14 },
+  sectionLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 0.4, marginBottom: 6 },
+  settingLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', marginBottom: 7, marginLeft: 2 },
+  group: { marginBottom: 8 },
+  item: { minHeight: 51, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   itemIcon: { width: 33, height: 33, borderRadius: 10, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   itemIconAccent: { backgroundColor: colors.accentSurface },
   itemCopy: { flex: 1 },

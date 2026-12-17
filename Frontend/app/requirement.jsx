@@ -7,6 +7,7 @@ import { FormField, PrimaryButton } from '../src/components/forms';
 import { apiRequest, mapApiUser, readToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -21,6 +22,7 @@ function parseTime(value) {
 
 export default function RequirementScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { user, setUser, setIsAuthenticated, isAuthenticated } = useSession();
   const isStudent = user.role === 'student';
   const [subject, setSubject] = useState(user.subject || '');
@@ -59,15 +61,15 @@ export default function RequirementScreen() {
 
   async function submit() {
     if (!subject.trim() || topics.length === 0 || days.length === 0 || !from.trim() || !to.trim() || !minimum || !maximum) {
-      setError('Add a subject, at least one topic, availability and both price limits.');
+      setError(t('Add a subject, at least one topic, availability and both price limits.'));
       return;
     }
     if (Number(maximum) < Number(minimum)) {
-      setError('Maximum amount must be greater than or equal to the minimum.');
+      setError(t('Maximum amount must be greater than or equal to the minimum.'));
       return;
     }
     if (Number(minimum) < 50 || Number(maximum) > 5000) {
-      setError('Minimum price must be at least ₹50 and maximum price cannot exceed ₹5000.');
+      setError(t('Minimum price must be at least ₹50 and maximum price cannot exceed ₹5000.'));
       return;
     }
     setError('');
@@ -93,7 +95,7 @@ export default function RequirementScreen() {
         return;
       }
       if (!await readToken()) {
-        setError('Your session has ended. Sign in again before saving your learning profile.');
+        setError(t('Your session has ended. Sign in again before saving your learning profile.'));
         return;
       }
       const result = await apiRequest('/me/requirements', {
@@ -109,7 +111,7 @@ export default function RequirementScreen() {
       if (router.canGoBack()) router.back();
       else router.replace('/(tabs)');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     } finally {
       setBusy(false);
     }
@@ -120,76 +122,76 @@ export default function RequirementScreen() {
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
         <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace(isAuthenticated ? '/(tabs)' : '/signup')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
-          <Text style={styles.kicker}>{isStudent ? 'YOUR LEARNING PLAN' : 'YOUR TEACHING PROFILE'}</Text>
-          <Text style={styles.title}>{isStudent ? 'What would you like to learn?' : 'What would you love to teach?'}</Text>
-          <Text style={styles.subtitle}>A few details help us find your right-fit learning partner.</Text>
+          <Text style={styles.kicker}>{t(isStudent ? 'YOUR LEARNING PLAN' : 'YOUR TEACHING PROFILE')}</Text>
+          <Text style={styles.title}>{t(isStudent ? 'What would you like to learn?' : 'What would you love to teach?')}</Text>
+          <Text style={styles.subtitle}>{t('A few details help us find your right-fit learning partner.')}</Text>
           <FormField label="Subject" value={subject} onChangeText={setSubject} placeholder="e.g. Java, Mathematics, Web development" />
-          <Text style={styles.fieldLabel}>{isStudent ? 'Topics you want to learn' : 'Topics you can teach'}</Text>
+          <Text style={styles.fieldLabel}>{t(isStudent ? 'Topics you want to learn' : 'Topics you can teach')}</Text>
           <View style={styles.addRow}>
             <TextInput
               style={styles.topicInput}
               value={topicDraft}
               onChangeText={setTopicDraft}
-              placeholder="Add a topic, e.g. OOP"
+              placeholder={t('Add a topic, e.g. OOP')}
               placeholderTextColor={colors.muted}
               onSubmitEditing={addTopic}
               returnKeyType="done"
             />
-            <Pressable style={styles.addButton} onPress={addTopic} accessibilityRole="button" accessibilityLabel="Add topic">
+            <Pressable style={styles.addButton} onPress={addTopic} accessibilityRole="button" accessibilityLabel={t('Add topic')}>
               <Plus size={18} color={colors.paper} />
             </Pressable>
           </View>
           <View style={styles.topicList}>{topics.map((topic) => <View style={styles.topicPill} key={topic}><Text style={styles.topicText}>{topic}</Text><Pressable onPress={() => setTopics((current) => current.filter((item) => item !== topic))} hitSlop={7}><X size={13} color={colors.forest} /></Pressable></View>)}</View>
-          <Text style={styles.fieldLabel}>Available days</Text>
-          <View style={styles.dayRow}>{weekdays.map((day) => { const active = days.includes(day); return <Pressable key={day} onPress={() => toggleDay(day)} style={[styles.dayButton, active && styles.dayActive]}><Text style={[styles.dayText, active && styles.dayTextActive]}>{day}</Text></Pressable>; })}</View>
+          <Text style={styles.fieldLabel}>{t('Available days')}</Text>
+          <View style={styles.dayRow}>{weekdays.map((day) => { const active = days.includes(day); return <Pressable key={day} onPress={() => toggleDay(day)} style={[styles.dayButton, active && styles.dayActive]}><Text style={[styles.dayText, active && styles.dayTextActive]}>{t(day)}</Text></Pressable>; })}</View>
           <View style={styles.timeRow}>
             <View style={styles.half}>
-              <Text style={styles.fieldLabel}>Available from</Text>
+              <Text style={styles.fieldLabel}>{t('Available from')}</Text>
               <Pressable style={styles.timeButton} onPress={() => openTimePicker('from')}>
                 <Clock3 size={16} color={colors.forest} />
-                <Text style={styles.timeText}>{from || 'Select time'}</Text>
+                <Text style={styles.timeText}>{from || t('Select time')}</Text>
               </Pressable>
             </View>
             <View style={styles.half}>
-              <Text style={styles.fieldLabel}>Available to</Text>
+              <Text style={styles.fieldLabel}>{t('Available to')}</Text>
               <Pressable style={styles.timeButton} onPress={() => openTimePicker('to')}>
                 <Clock3 size={16} color={colors.forest} />
-                <Text style={styles.timeText}>{to || 'Select time'}</Text>
+                <Text style={styles.timeText}>{to || t('Select time')}</Text>
               </Pressable>
             </View>
           </View>
-          <Text style={styles.fieldLabel}>{isStudent ? 'Hourly budget (₹)' : 'Hourly fee (₹)'}</Text>
+          <Text style={styles.fieldLabel}>{t(isStudent ? 'Hourly budget (₹)' : 'Hourly fee (₹)')}</Text>
           <View style={styles.timeRow}><View style={styles.half}><FormField label="Minimum Price" value={minimum} onChangeText={setMinimum} placeholder="50" keyboardType="number-pad" /></View><View style={styles.half}><FormField label="Maximum Price" value={maximum} onChangeText={setMaximum} placeholder="5000" keyboardType="number-pad" /></View></View>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text style={styles.error}>{t(error)}</Text> : null}
           <PrimaryButton title={busy ? 'Saving details…' : 'Save and explore'} onPress={submit} disabled={busy} icon={Check} />
-          <Pressable style={styles.skip} onPress={() => { Alert.alert('Skip for now?', 'Your profile will be less precise until you add learning preferences.', [{ text: 'Keep editing', style: 'cancel' }, { text: 'Skip', onPress: () => router.replace('/(tabs)') }]); }}><Text style={styles.skipText}>I’ll do this later</Text></Pressable>
+          <Pressable style={styles.skip} onPress={() => { Alert.alert(t('Skip for now?'), t('Your profile will be less precise until you add learning preferences.'), [{ text: t('Keep editing'), style: 'cancel' }, { text: t('Skip'), onPress: () => router.replace('/(tabs)') }]); }}><Text style={styles.skipText}>{t('I’ll do this later')}</Text></Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
       <Modal visible={!!timePicker} transparent animationType="fade" onRequestClose={() => setTimePicker(null)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.timeModal}>
-            <Text style={styles.modalTitle}>Select time</Text>
+            <Text style={styles.modalTitle}>{t('Select time')}</Text>
             <View style={styles.pickerRow}>
               <View style={styles.pickerColumn}>
-                <Text style={styles.pickerLabel}>Hour</Text>
+                <Text style={styles.pickerLabel}>{t('Hour')}</Text>
                 <ScrollView style={styles.pickerScroll} showsVerticalScrollIndicator={false}>
                   {hours.map((hour) => <Pressable key={hour} style={[styles.pickerOption, timePicker?.hour === hour && styles.pickerOptionActive]} onPress={() => setTimePicker((current) => ({ ...current, hour }))}><Text style={[styles.pickerText, timePicker?.hour === hour && styles.pickerTextActive]}>{hour}</Text></Pressable>)}
                 </ScrollView>
               </View>
               <View style={styles.pickerColumn}>
-                <Text style={styles.pickerLabel}>Minute</Text>
+                <Text style={styles.pickerLabel}>{t('Minute')}</Text>
                 <ScrollView style={styles.pickerScroll} showsVerticalScrollIndicator={false}>
                   {minutes.map((minute) => <Pressable key={minute} style={[styles.pickerOption, timePicker?.minute === minute && styles.pickerOptionActive]} onPress={() => setTimePicker((current) => ({ ...current, minute }))}><Text style={[styles.pickerText, timePicker?.minute === minute && styles.pickerTextActive]}>{minute}</Text></Pressable>)}
                 </ScrollView>
               </View>
               <View style={styles.pickerColumn}>
-                <Text style={styles.pickerLabel}>Period</Text>
+                <Text style={styles.pickerLabel}>{t('Period')}</Text>
                 {['AM', 'PM'].map((period) => <Pressable key={period} style={[styles.pickerOption, timePicker?.period === period && styles.pickerOptionActive]} onPress={() => setTimePicker((current) => ({ ...current, period }))}><Text style={[styles.pickerText, timePicker?.period === period && styles.pickerTextActive]}>{period}</Text></Pressable>)}
               </View>
             </View>
             <View style={styles.modalActions}>
-              <Pressable style={styles.modalCancel} onPress={() => setTimePicker(null)}><Text style={styles.modalCancelText}>Cancel</Text></Pressable>
-              <Pressable style={styles.modalDone} onPress={selectTime}><Text style={styles.modalDoneText}>Set time</Text></Pressable>
+              <Pressable style={styles.modalCancel} onPress={() => setTimePicker(null)}><Text style={styles.modalCancelText}>{t('Cancel')}</Text></Pressable>
+              <Pressable style={styles.modalDone} onPress={selectTime}><Text style={styles.modalDoneText}>{t('Set time')}</Text></Pressable>
             </View>
           </View>
         </View>

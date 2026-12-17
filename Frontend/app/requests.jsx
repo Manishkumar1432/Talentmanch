@@ -8,10 +8,12 @@ import ConnectedProfileDetails from '../src/components/ConnectedProfileDetails';
 import { apiRequest } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function RequestsScreen() {
   useAppTheme();
+  const { language, t } = useLanguage();
   const { user, isAuthenticated } = useSession();
   const [requests, setRequests] = useState([]);
   const [expandedRequestId, setExpandedRequestId] = useState('');
@@ -50,7 +52,7 @@ export default function RequestsScreen() {
       await apiRequest(`/requests/${request.id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
       await refresh();
     } catch (requestError) {
-      Alert.alert('Request not updated', requestError.message);
+      Alert.alert(t('Request not updated'), t(requestError.message));
     }
   }
 
@@ -79,11 +81,11 @@ export default function RequestsScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Pressable style={styles.back} onPress={closeScreen} accessibilityLabel="Go back"><ArrowLeft size={19} color={colors.ink} /></Pressable>
+          <Pressable style={styles.back} onPress={closeScreen} accessibilityLabel={t('Go back')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
           <View style={styles.headingCopy}>
-            <Text style={styles.eyebrow}>YOUR LEARNING CIRCLE</Text>
-            <Text style={styles.title}>Requests</Text>
-            <Text style={styles.subtitle}>Good connections start with a hello.</Text>
+            <Text style={styles.eyebrow}>{t('YOUR LEARNING CIRCLE')}</Text>
+            <Text style={styles.title}>{t('Requests')}</Text>
+            <Text style={styles.subtitle}>{t('Good connections start with a hello.')}</Text>
           </View>
           <View style={styles.headerIcon}><Users size={20} color={colors.forest} /></View>
         </View>
@@ -91,34 +93,34 @@ export default function RequestsScreen() {
           <View style={styles.summaryCard}>
             <View style={styles.summaryTop}>
               <View style={styles.summaryIcon}><Sparkles size={17} color={colors.amber} /></View>
-              <View style={styles.summaryCopy}><Text style={styles.summaryTitle}>Your connections</Text><Text style={styles.summaryCaption}>Stay close to your learning circle</Text></View>
+              <View style={styles.summaryCopy}><Text style={styles.summaryTitle}>{t('Your connections')}</Text><Text style={styles.summaryCaption}>{t('Stay close to your learning circle')}</Text></View>
             </View>
             <View style={styles.statsRow}>
-              <View style={styles.stat}><Text style={styles.statValue}>{incomingPendingCount}</Text><Text style={styles.statLabel}>To review</Text></View>
+              <View style={styles.stat}><Text style={styles.statValue}>{incomingPendingCount}</Text><Text style={styles.statLabel}>{t('To review')}</Text></View>
               <View style={styles.statDivider} />
-              <View style={styles.stat}><Text style={styles.statValue}>{acceptedCount}</Text><Text style={styles.statLabel}>Connected</Text></View>
+              <View style={styles.stat}><Text style={styles.statValue}>{acceptedCount}</Text><Text style={styles.statLabel}>{t('Connected')}</Text></View>
               <View style={styles.statDivider} />
-              <View style={styles.stat}><Text style={styles.statValue}>{requests.length}</Text><Text style={styles.statLabel}>All requests</Text></View>
+              <View style={styles.stat}><Text style={styles.statValue}>{requests.length}</Text><Text style={styles.statLabel}>{t('All requests')}</Text></View>
             </View>
           </View>
         ) : null}
-        {!isAuthenticated ? <View style={styles.empty}><View style={styles.emptyIcon}><Users size={25} color={colors.forest} /></View><Text style={styles.emptyTitle}>Your circle is waiting</Text><Text style={styles.emptyCopy}>Sign in to see and respond to connection requests.</Text><Pressable style={styles.signIn} onPress={() => router.push('/login')}><Text style={styles.signInText}>Sign in</Text><ArrowUpRight size={15} color={colors.paper} /></Pressable></View> : null}
-        {isAuthenticated && loading ? <View style={styles.loadingCard}><Clock3 size={18} color={colors.forest} /><Text style={styles.status}>Loading your requests…</Text></View> : null}
+        {!isAuthenticated ? <View style={styles.empty}><View style={styles.emptyIcon}><Users size={25} color={colors.forest} /></View><Text style={styles.emptyTitle}>{t('Your circle is waiting')}</Text><Text style={styles.emptyCopy}>{t('Sign in to see and respond to connection requests.')}</Text><Pressable style={styles.signIn} onPress={() => router.push('/login')}><Text style={styles.signInText}>{t('Sign in')}</Text><ArrowUpRight size={15} color={colors.paper} /></Pressable></View> : null}
+        {isAuthenticated && loading ? <View style={styles.loadingCard}><Clock3 size={18} color={colors.forest} /><Text style={styles.status}>{t('Loading your requests…')}</Text></View> : null}
         {isAuthenticated && !loading && requests.length > 0 ? (
           <View style={styles.listSection}>
-            <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>Your activity</Text><Text style={styles.sectionCaption}>Manage your learning connections</Text></View><Text style={styles.totalPill}>{requests.length} total</Text></View>
+            <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>{t('Your activity')}</Text><Text style={styles.sectionCaption}>{t('Manage your learning connections')}</Text></View><Text style={styles.totalPill}>{t('{count} total', { count: requests.length })}</Text></View>
             <View style={styles.filters}>
               {[['all', 'All'], ['pending', 'Pending'], ['accepted', 'Connected']].map(([value, label]) => (
                 <Pressable key={value} onPress={() => setFilter(value)} style={[styles.filterChip, filter === value && styles.filterChipActive]}>
-                  <Text style={[styles.filterText, filter === value && styles.filterTextActive]}>{label}</Text>
+                  <Text style={[styles.filterText, filter === value && styles.filterTextActive]}>{t(label)}</Text>
                   {value === 'pending' && incomingPendingCount > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{incomingPendingCount}</Text></View> : null}
                 </Pressable>
               ))}
             </View>
           </View>
         ) : null}
-        {isAuthenticated && !loading && requests.length === 0 ? <View style={styles.empty}><View style={styles.emptyIcon}><MessageCircle size={24} color={colors.forest} /></View><Text style={styles.emptyTitle}>No requests just yet</Text><Text style={styles.emptyCopy}>When someone wants to learn or teach with you, you’ll find it here.</Text><Pressable style={styles.explore} onPress={() => router.push(user.role === 'student' ? '/(tabs)/teachers' : '/(tabs)/students')}><Text style={styles.exploreText}>Explore people</Text><ArrowUpRight size={15} color={colors.forest} /></Pressable></View> : null}
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {isAuthenticated && !loading && requests.length === 0 ? <View style={styles.empty}><View style={styles.emptyIcon}><MessageCircle size={24} color={colors.forest} /></View><Text style={styles.emptyTitle}>{t('No requests just yet')}</Text><Text style={styles.emptyCopy}>{t('When someone wants to learn or teach with you, you’ll find it here.')}</Text><Pressable style={styles.explore} onPress={() => router.push(user.role === 'student' ? '/(tabs)/teachers' : '/(tabs)/students')}><Text style={styles.exploreText}>{t('Explore people')}</Text><ArrowUpRight size={15} color={colors.forest} /></Pressable></View> : null}
+        {error ? <Text style={styles.error}>{t(error)}</Text> : null}
         {visibleRequests.map((request, index) => {
           const fromId = String(request.from?.id || request.from?._id || '');
           const outgoing = fromId === userId;
@@ -139,21 +141,21 @@ export default function RequestsScreen() {
                 <View style={styles.cardTop}>
                   <View style={styles.avatarRing}><Avatar person={avatar} size={52} /></View>
                   <View style={styles.person}>
-                    <Text style={styles.direction}>{outgoing ? 'REQUEST SENT' : 'NEW CONNECTION'}</Text>
+                    <Text style={styles.direction}>{t(outgoing ? 'REQUEST SENT' : 'NEW CONNECTION')}</Text>
                     <Text style={styles.personName}>{person.name}</Text>
-                    <Text style={styles.personSubject}>{person.subject || (person.role === 'teacher' ? 'Teacher' : 'Student')}</Text>
+                    <Text style={styles.personSubject}>{person.subject || t(person.role === 'teacher' ? 'Teacher' : 'Student')}</Text>
                   </View>
                   <View style={styles.cardIndicators}>
-                    <Text style={[styles.statusPill, request.status === 'accepted' && styles.accepted, request.status === 'declined' && styles.declined]}>{request.status}</Text>
+                    <Text style={[styles.statusPill, request.status === 'accepted' && styles.accepted, request.status === 'declined' && styles.declined]}>{t(request.status)}</Text>
                     <View style={[styles.expandIcon, isExpanded && styles.expandIconOpen]}><ArrowDown size={13} color={colors.forest} /></View>
                   </View>
                 </View>
                 {request.message ? <View style={styles.messageBox}><Text style={styles.message}>{request.message}</Text></View> : null}
                 <View style={styles.requestFooter}>
-                  <View><Text style={styles.dateLabel}>REQUESTED</Text><Text style={styles.date}>{new Date(request.createdAt).toLocaleDateString()}</Text></View>
-                  {outgoing && request.status === 'pending' ? <View style={styles.waitingWrap}><Clock3 size={13} color={colors.noticeText} /><Text style={styles.waiting}>Awaiting reply</Text></View> : null}
+                  <View><Text style={styles.dateLabel}>{t('REQUESTED')}</Text><Text style={styles.date}>{new Date(request.createdAt).toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN')}</Text></View>
+                  {outgoing && request.status === 'pending' ? <View style={styles.waitingWrap}><Clock3 size={13} color={colors.noticeText} /><Text style={styles.waiting}>{t('Awaiting reply')}</Text></View> : null}
                 </View>
-                {!outgoing && request.status === 'pending' ? <View style={styles.pendingActions}><Pressable style={styles.decline} onPress={(event) => { stopCardToggle(event); updateRequest(request, 'declined'); }} accessibilityLabel="Decline request"><X size={17} color={colors.danger} /></Pressable><Pressable style={styles.accept} onPress={(event) => { stopCardToggle(event); updateRequest(request, 'accepted'); }}><Check size={15} color={colors.paper} /><Text style={styles.acceptText}>Accept request</Text></Pressable></View> : null}
+                {!outgoing && request.status === 'pending' ? <View style={styles.pendingActions}><Pressable style={styles.decline} onPress={(event) => { stopCardToggle(event); updateRequest(request, 'declined'); }} accessibilityLabel={t('Decline request')}><X size={17} color={colors.danger} /></Pressable><Pressable style={styles.accept} onPress={(event) => { stopCardToggle(event); updateRequest(request, 'accepted'); }}><Check size={15} color={colors.paper} /><Text style={styles.acceptText}>{t('Accept request')}</Text></Pressable></View> : null}
                 {request.status === 'accepted' && personId && isExpanded ? <>
                   <Pressable
                     style={styles.chatButton}
@@ -161,10 +163,10 @@ export default function RequestsScreen() {
                     accessibilityRole="button"
                   >
                     <MessageCircle size={16} color={colors.paper} />
-                    <Text style={styles.chatButtonText}>Chat with {person.name}</Text>
+                    <Text style={styles.chatButtonText}>{t('Chat with {name}', { name: person.name })}</Text>
                   </Pressable>
                   <Pressable style={styles.viewProfile} onPress={(event) => { stopCardToggle(event); toggleProfile(personId); }} accessibilityRole="button">
-                    <Text style={styles.viewProfileText}>{expandedProfileId === personId ? 'Hide profile' : 'View profile and learning details'}</Text>
+                    <Text style={styles.viewProfileText}>{t(expandedProfileId === personId ? 'Hide profile' : 'View profile and learning details')}</Text>
                     <ArrowDown size={14} color={colors.forest} style={expandedProfileId === personId ? styles.profileArrowOpen : undefined} />
                   </Pressable>
                   {expandedProfileId === personId ? <ConnectedProfileDetails personId={personId} /> : null}
@@ -175,8 +177,8 @@ export default function RequestsScreen() {
         })}
         {isAuthenticated && !loading && requests.length > 0 && visibleRequests.length === 0 ? (
           <View style={styles.filteredEmpty}>
-            <Text style={styles.filteredEmptyTitle}>Nothing here yet</Text>
-            <Text style={styles.filteredEmptyCopy}>Requests in this category will appear here.</Text>
+            <Text style={styles.filteredEmptyTitle}>{t('Nothing here yet')}</Text>
+            <Text style={styles.filteredEmptyCopy}>{t('Requests in this category will appear here.')}</Text>
           </View>
         ) : null}
       </ScrollView>

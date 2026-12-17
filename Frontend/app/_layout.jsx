@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SessionProvider } from '../src/context/SessionContext';
 import { ThemeProvider, useAppTheme } from '../src/context/ThemeContext';
+import { LanguageProvider } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function RootLayout() {
@@ -15,11 +16,13 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <ThemeProvider>
-      <SessionProvider>
-        <RootNavigator splashVisible={splashVisible} />
-      </SessionProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <ThemeProvider>
+        <SessionProvider>
+          <RootNavigator splashVisible={splashVisible} />
+        </SessionProvider>
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }
 
@@ -40,6 +43,8 @@ function RootNavigator({ splashVisible }) {
           <Stack.Screen name="requests" />
           <Stack.Screen name="chat" />
           <Stack.Screen name="requirement" />
+          <Stack.Screen name="about" />
+          <Stack.Screen name="help" />
           <Stack.Screen name="edit-profile" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack>
         {splashVisible ? (

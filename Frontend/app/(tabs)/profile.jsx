@@ -5,10 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Entrance } from '../../src/components/ui';
 import { useSession } from '../../src/context/SessionContext';
 import { useAppTheme } from '../../src/context/ThemeContext';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../../src/theme';
 
 export default function ProfileScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { user, logout } = useSession();
   const address = user.address;
   const addressItems = [
@@ -31,27 +33,27 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Entrance>
-          <View style={styles.header}><Text style={styles.heading}>Your profile</Text><Pressable style={styles.editIcon} onPress={() => router.push('/edit-profile')} accessibilityLabel="Edit personal profile"><Pencil size={17} color={colors.forest} /></Pressable></View>
+          <View style={styles.header}><Text style={styles.heading}>{t('Your profile')}</Text><Pressable style={styles.editIcon} onPress={() => router.push('/edit-profile')} accessibilityLabel={t('Edit personal profile')}><Pencil size={17} color={colors.forest} /></Pressable></View>
           <View style={styles.profileHero}>
             <Avatar person={user} size={76} style={styles.heroAvatar} />
-            <View style={styles.identity}><Text style={styles.name}>{user.name}</Text><Text style={styles.role}>{user.role === 'student' ? 'STUDENT' : 'TEACHER'} · {user.qualification}</Text></View>
-            <Pressable onPress={() => router.push('/edit-profile')} accessibilityLabel="Edit personal profile"><ArrowUpRight size={18} color={colors.forest} /></Pressable>
+            <View style={styles.identity}><Text style={styles.name}>{user.name}</Text><Text style={styles.role}>{t(user.role === 'student' ? 'STUDENT' : 'TEACHER')} · {user.qualification}</Text></View>
+            <Pressable onPress={() => router.push('/edit-profile')} accessibilityLabel={t('Edit personal profile')}><ArrowUpRight size={18} color={colors.forest} /></Pressable>
           </View>
-          <Text style={styles.sectionLabel}>PERSONAL DETAILS</Text>
-          <View style={styles.detailsBox}>{items.slice(0, 3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View></View>)}</View>
-          <Text style={styles.sectionLabel}>ADDRESS</Text>
+          <Text style={styles.sectionLabel}>{t('PERSONAL DETAILS')}</Text>
+          <View style={styles.detailsBox}>{items.slice(0, 3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{t(label)}</Text><Text style={styles.value}>{value}</Text></View></View>)}</View>
+          <Text style={styles.sectionLabel}>{t('ADDRESS')}</Text>
           <Pressable
             style={styles.detailsBox}
             onPress={() => router.push('/address')}
             accessibilityRole="button"
-            accessibilityLabel={hasAddress ? 'Edit address' : 'Add address'}
+            accessibilityLabel={t(hasAddress ? 'Edit address' : 'Add address')}
           >
             {addressItems.map(({ label, value }, index) => (
               <View style={styles.detail} key={label}>
                 <View style={styles.detailIcon}><MapPin size={16} color={colors.forest} /></View>
                 <View style={styles.detailCopy}>
-                  <Text style={styles.label}>{label}</Text>
-                  <Text style={styles.value}>{value || 'Not added'}</Text>
+                  <Text style={styles.label}>{t(label)}</Text>
+                  <Text style={styles.value}>{value || t('Not added')}</Text>
                 </View>
                 {index === 0 ? <Pencil size={16} color={colors.forest} /> : null}
               </View>
@@ -59,14 +61,14 @@ export default function ProfileScreen() {
           </Pressable>
           <Pressable style={styles.editButton} onPress={() => router.push('/address')}>
             <Pencil size={16} color={colors.forest} />
-            <Text style={styles.editText}>Edit Address</Text>
+            <Text style={styles.editText}>{t('Edit Address')}</Text>
           </Pressable>
-          <Text style={styles.sectionLabel}>LEARNING PROFILE</Text>
-          <View style={styles.detailsBox}>{items.slice(3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View></View>)}
-            <View style={styles.detail}><View style={styles.detailIcon}><FileText size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>Resume</Text><Text style={styles.value}>{user.resume || 'No resume added'}</Text></View><ChevronRight size={17} color={colors.muted} /></View>
+          <Text style={styles.sectionLabel}>{t('LEARNING PROFILE')}</Text>
+          <View style={styles.detailsBox}>{items.slice(3).map(({ icon: Icon, label, value }) => <View style={styles.detail} key={label}><View style={styles.detailIcon}><Icon size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{t(label)}</Text><Text style={styles.value}>{value}</Text></View></View>)}
+            <View style={styles.detail}><View style={styles.detailIcon}><FileText size={16} color={colors.forest} /></View><View style={styles.detailCopy}><Text style={styles.label}>{t('Resume')}</Text><Text style={styles.value}>{user.resume || t('No resume added')}</Text></View><ChevronRight size={17} color={colors.muted} /></View>
           </View>
-          <Pressable style={styles.editButton} onPress={() => router.push('/requirement')}><Pencil size={16} color={colors.forest} /><Text style={styles.editText}>Edit Learning Profile</Text></Pressable>
-          <Pressable style={styles.settingsRow} onPress={async () => { await logout(); router.replace('/login'); }}><View style={styles.settingsIcon}><LogOut size={16} color={colors.coral} /></View><Text style={styles.logoutText}>Log out</Text><ChevronRight size={17} color={colors.muted} /></Pressable>
+          <Pressable style={styles.editButton} onPress={() => router.push('/requirement')}><Pencil size={16} color={colors.forest} /><Text style={styles.editText}>{t('Edit Learning Profile')}</Text></Pressable>
+          <Pressable style={styles.settingsRow} onPress={async () => { await logout(); router.replace('/login'); }}><View style={styles.settingsIcon}><LogOut size={16} color={colors.coral} /></View><Text style={styles.logoutText}>{t('Log out')}</Text><ChevronRight size={17} color={colors.muted} /></Pressable>
         </Entrance>
       </ScrollView>
     </SafeAreaView>

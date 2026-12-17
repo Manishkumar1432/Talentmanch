@@ -7,10 +7,12 @@ import { FormField, PrimaryButton, RoleSwitch } from '../src/components/forms';
 import { apiRequest, mapApiUser, saveToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function SignupScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { setUser, setIsAuthenticated } = useSession();
   const [role, setRole] = useState('student');
   const [fields, setFields] = useState({ name: '', phone: '', email: '', qualification: '', password: '', confirm: '', resumeLink: '' });
@@ -21,11 +23,11 @@ export default function SignupScreen() {
 
   async function submit() {
     if (!fields.name.trim() || !/^\+?[0-9\s-]{10,15}$/.test(fields.phone.trim()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim()) || !fields.qualification.trim()) {
-      setError('Complete every field with a valid mobile number and email address.');
+      setError(t('Complete every field with a valid mobile number and email address.'));
       return;
     }
     if (fields.password.length < 8 || fields.password !== fields.confirm) {
-      setError(fields.password.length < 8 ? 'Use a password with at least 8 characters.' : 'Passwords do not match.');
+      setError(t(fields.password.length < 8 ? 'Use a password with at least 8 characters.' : 'Passwords do not match.'));
       return;
     }
     setError('');
@@ -40,7 +42,7 @@ export default function SignupScreen() {
       setIsAuthenticated(true);
       router.replace('/(tabs)');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
     } finally {
       setBusy(false);
     }
@@ -51,9 +53,9 @@ export default function SignupScreen() {
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
         <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
           <Pressable style={styles.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/login')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
-          <Text style={styles.eyebrow}>YOUR NEXT CHAPTER</Text>
-          <Text style={styles.title}>Create your{ '\n' }learning profile.</Text>
-          <Text style={styles.subtitle}>One community. Two sides of a great lesson.</Text>
+          <Text style={styles.eyebrow}>{t('YOUR NEXT CHAPTER')}</Text>
+          <Text style={styles.title}>{t('Create your\nlearning profile.')}</Text>
+          <Text style={styles.subtitle}>{t('One community. Two sides of a great lesson.')}</Text>
           <RoleSwitch value={role} onChange={setRole} />
           <View style={styles.twoFields}><View style={styles.full}><FormField label="Full name" value={fields.name} onChangeText={(value) => update('name', value)} placeholder="Your name" autoCapitalize="words" /></View></View>
           <FormField label="Mobile number" value={fields.phone} onChangeText={(value) => update('phone', value)} placeholder="+91 98765 43210" keyboardType="phone-pad" />
@@ -63,7 +65,7 @@ export default function SignupScreen() {
           <FormField label="Password" value={fields.password} onChangeText={(value) => update('password', value)} placeholder="At least 8 characters" secureTextEntry={!showPassword} right={<Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={9}>{showPassword ? <EyeOff size={17} color={colors.muted} /> : <Eye size={17} color={colors.muted} />}</Pressable>} />
           <FormField label="Confirm password" value={fields.confirm} onChangeText={(value) => update('confirm', value)} placeholder="Re-enter your password" secureTextEntry={!showPassword} error={error} />
           <PrimaryButton title={busy ? 'Creating account…' : 'Create account'} onPress={submit} disabled={busy} />
-          <View style={styles.bottomLink}><Text style={styles.bottomText}>Already have an account? </Text><Pressable onPress={() => router.push('/login')}><Text style={styles.link}>Sign in</Text></Pressable></View>
+          <View style={styles.bottomLink}><Text style={styles.bottomText}>{t('Already have an account? ')}</Text><Pressable onPress={() => router.push('/login')}><Text style={styles.link}>{t('Sign in')}</Text></Pressable></View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

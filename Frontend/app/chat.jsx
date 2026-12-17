@@ -7,10 +7,12 @@ import { io } from 'socket.io-client';
 import { apiRequest, getApiBaseUrl, readToken } from '../src/api';
 import { useSession } from '../src/context/SessionContext';
 import { useAppTheme } from '../src/context/ThemeContext';
+import { useLanguage } from '../src/context/LanguageContext';
 import { colors, createThemedStyles } from '../src/theme';
 
 export default function ChatScreen() {
   useAppTheme();
+  const { t } = useLanguage();
   const { personId, personName } = useLocalSearchParams();
   const { user } = useSession();
   const [messages, setMessages] = useState([]);
@@ -27,7 +29,7 @@ export default function ChatScreen() {
     async function connectSocket() {
       const token = await readToken();
       if (!targetId) {
-        setError('Choose a connected person to start chatting.');
+        setError(t('Choose a connected person to start chatting.'));
         setLoading(false);
         return;
       }
@@ -47,7 +49,7 @@ export default function ChatScreen() {
         setLoading(false);
         apiRequest(`/chat/${encodeURIComponent(targetId)}/messages`)
           .then((result) => setMessages(result.messages || []))
-          .catch((requestError) => setError(requestError.message));
+          .catch((requestError) => setError(t(requestError.message)));
       });
       socket.on('disconnect', () => setConnected(false));
       socket.on('chat:message', (message) => {
@@ -63,7 +65,7 @@ export default function ChatScreen() {
         socket.emit('chat:history', { to: targetId }, (result) => {
           if (!active) return;
           if (result?.ok) setMessages(result.messages || []);
-          else setError(result?.message || 'Unable to load chat history.');
+          else setError(t(result?.message || 'Unable to load chat history.'));
           setLoading(false);
         });
       });
@@ -74,7 +76,7 @@ export default function ChatScreen() {
       socketRef.current?.disconnect();
       socketRef.current = null;
     };
-  }, [targetId]);
+  }, [targetId, t]);
 
   useEffect(() => {
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
@@ -89,7 +91,7 @@ export default function ChatScreen() {
     const socket = socketRef.current;
     if (socket?.connected) {
       socket.emit('chat:send', { to: targetId, text: value }, (result) => {
-        if (!result?.ok) setError(result?.message || 'Could not send message.');
+        if (!result?.ok) setError(t(result?.message || 'Could not send message.'));
       });
       return;
     }
@@ -101,7 +103,7 @@ export default function ChatScreen() {
       setMessages((current) => [...current, result.message]);
       setError('');
     } catch (requestError) {
-      setError(requestError.message);
+      setError(t(requestError.message));
       setText(value);
     }
   }
@@ -109,16 +111,16 @@ export default function ChatScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back"><ArrowLeft size={19} color={colors.ink} /></Pressable>
+        <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel={t('Back')}><ArrowLeft size={19} color={colors.ink} /></Pressable>
         <View style={styles.heading}>
           <Text style={styles.title} numberOfLines={1}>{String(personName || 'Chat')}</Text>
-          <Text style={[styles.status, !connected && styles.connecting]}>{connected ? 'Connected' : 'Connecting...'}</Text>
+          <Text style={[styles.status, !connected && styles.connecting]}>{t(connected ? 'Connected' : 'Connecting...')}</Text>
         </View>
       </View>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView ref={scrollRef} style={styles.messages} contentContainerStyle={styles.messagesContent} keyboardDismissMode="on-drag">
-          {loading ? <Text style={styles.info}>Loading messages…</Text> : null}
-          {!loading && messages.length === 0 ? <Text style={styles.info}>Start the conversation.</Text> : null}
+          {loading ? <Text style={styles.info}>{t('Loading messages…')}</Text> : null}
+          {!loading && messages.length === 0 ? <Text style={styles.info}>{t('Start the conversation.')}</Text> : null}
           {messages.map((message) => {
             const mine = String(message.from) === String(user.id);
             return <View key={String(message.id)} style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
@@ -126,11 +128,11 @@ export default function ChatScreen() {
               <Text style={[styles.time, mine && styles.mineTime]}>{new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
             </View>;
           })}
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text style={styles.error}>{t(error)}</Text> : null}
         </ScrollView>
         <View style={styles.composer}>
-          <TextInput value={text} onChangeText={setText} placeholder="Type a message" placeholderTextColor={colors.muted} style={styles.input} multiline maxLength={2000} />
-          <Pressable style={[styles.send, !text.trim() && styles.sendDisabled]} onPress={sendMessage} disabled={!text.trim()} accessibilityLabel="Send message"><Send size={18} color={colors.paper} /></Pressable>
+          <TextInput value={text} onChangeText={setText} placeholder={t('Type a message')} placeholderTextColor={colors.muted} style={styles.input} multiline maxLength={2000} />
+          <Pressable style={[styles.send, !text.trim() && styles.sendDisabled]} onPress={sendMessage} disabled={!text.trim()} accessibilityLabel={t('Send message')}><Send size={18} color={colors.paper} /></Pressable>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
